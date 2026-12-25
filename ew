@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Install and verify a versioned workflow block in a project's AGENTS.md."""
+
+import argparse
+import difflib
+import hashlib
+import os
+from pathlib import Path
+import re
+import stat
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+VERSION = "0.1.0"
+PROFILES = sorted(p.stem for p in (ROOT / "profiles").glob("*.md"))
+START = "<!-- engineering-workflow:"
+END = "<!-- /engineering-workflow -->"
+HEADER = re.compile(r"<!-- engineering-workflow: v(\d+\.\d+\.\d+) profiles=([a-z,]+|-) sha256=([a-f0-9]{64}) -->")
+
+
+def digest(version, profiles, body):
+    """Include version and profile selection so metadata edits also cause a conflict."""
+    normalized = body.replace("\r\n", "\n")
+    return hashlib.sha256(f"{version}\n{profiles}\n{normalized}".encode()).hexdigest()
+
+
+def render(profiles, newline):
+    """Compose the core and profiles in stable order, independent of CLI argument order."""
+    files = [ROOT / "templates/core.md"] + [ROOT / "profiles" / (p + ".md") for p in profiles]
+    body = "\n\n".join(p.read_text(encoding="utf-8").strip() for p in files)
+    names = ",".join(profiles) or "-"
+    checksum = digest(VERSION, names, body)
+    header = f"{START} v{VERSION} profiles={names} sha256={checksum} -->"
+    return "\n".join([header, body, END]).replace("\n", newline)
+
+
+def inspect_block(text):
+    """Return exact character offsets, version and profiles after checking integrity."""
+    if text.count(START) != 1 or text.count(END) != 1:
+        raise ValueError("Expected one managed block. Inspect markers and restore from Git.")
+    start, end = text.index(START), text.index(END)
+    section = text[start:end].replace("\r\n", "\n")
+    header, _, body = section.partition("\n")
+    match = HEADER.fullmatch(header)
+    if not match or not body.endswith("\n") or (start and text[start - 1] != "\n"):
+        raise ValueError("Malformed workflow block. Restore it from Git.")
+    version, names, checksum = match.groups()
+    if digest(version, names, body[:-1]) != checksum:
+        raise ValueError("Local edits inside the workflow. Move them outside and restore the block from Git.")
+    profiles = [] if names == "-" else names.split(",")
+    if set(profiles) - set(PROFILES):
+        raise ValueError("Unknown installed profile. Use a compatible release.")
+    return start, end + len(END), version, profiles
+
+
+def write_file(path, original, content):
+    """Stage next to the destination and refuse a detected concurrent edit."""
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+        temp = Path(handle.name)
+        try:
+            handle.write(content.encode())
+            handle.close()
+            if path.is_symlink() or (path.read_bytes() if path.exists() else None) != original:
+                raise ValueError("AGENTS.md changed during the operation. Retry after reviewing it.")
+            if original is None:
+                os.link(temp, path)
+            else:
+                temp.chmod(stat.S_IMODE(path.stat().st_mode))
+                os.replace(temp, path)
+        finally:
+            temp.unlink(missing_ok=True)
+
+
+def run(args):
+    """Plan a single-file change. Never execute commands from a target project."""
+    root = args.path.resolve(strict=True)
+    path = root / "AGENTS.md"
+    if not root.is_dir() or path.is_symlink() or (path.exists() and not path.is_file()):
+        raise ValueError("Choose a directory with a regular or absent AGENTS.md.")
+    if (root / "AGENTS.override.md").exists():
+        raise ValueError("AGENTS.override.md may shadow AGENTS.md. Resolve this manually.")
+    original = path.read_bytes() if path.exists() else None
+    old = (original or b"").decode("utf-8")
+    newline = "\r\n" if "\r\n" in old else "\n"
+    if args.command == "init":
+        if START in old or END in old:
+            raise ValueError("Workflow marker found. Use ew doctor or ew upgrade.")
+        profiles = sorted(set(args.profile))
+        prefix = old + (newline if old.endswith("\n") else newline * 2) if old else ""
+        new = prefix + render(profiles, newline) + newline
+    else:
+        start, end, version, profiles = inspect_block(old)
+        print(f"Installed {version} | local CLI {VERSION} | profiles: {', '.join(profiles) or 'core only'}")
+        if tuple(map(int, version.split("."))) > tuple(map(int, VERSION.split("."))):
+            raise ValueError("Installed workflow is newer. Update this checkout first.")
+        if args.command == "upgrade" and args.profile:
+            profiles = sorted(set(args.profile))
+        new = old[:start] + render(profiles, newline) + old[end:]
+    if old == new:
+        print("Workflow matches this checkout.")
+        return 0
+    if args.command == "doctor":
+        print("Workflow differs. Review ew upgrade --dry-run.")
+        return 1
+    if args.dry_run:
+        diff = difflib.unified_diff(old.splitlines(), new.splitlines(), "a/AGENTS.md", "b/AGENTS.md", lineterm="")
+        print("\n".join(diff))
+    else:
+        write_file(path, original, new)
+        print(f"Updated {path}. Review the diff before committing.")
+    return 0
+
+
+def main():
+    """Parse commands such as ew init --profile rust --profile research."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=VERSION)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name, help_text in [
+        ("init", "Append the workflow to a new or existing project"),
+        ("upgrade", "Refresh an unmodified workflow block"),
+        ("doctor", "Compare the installed block with this checkout"),
+    ]:
+        command = commands.add_parser(name, help=help_text)
+        command.add_argument("--path", type=Path, default=Path.cwd(), help="Target project root (default: current directory)")
+        if name != "doctor":
+            command.add_argument("--profile", choices=PROFILES, action="append", default=[],
+                                 help="Repeat to select profiles. On upgrade this replaces the selection.")
+            command.add_argument("--dry-run", action="store_true", help="Print a diff without writing")
+    try:
+        return run(parser.parse_args())
+    except (OSError, ValueError) as error:
+        print(f"ew: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
