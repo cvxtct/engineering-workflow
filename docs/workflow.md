@@ -1,7 +1,8 @@
 # Running a task
 
 Start with observable behavior. Keep the existing tracker and project commands.
-The CLI installs instructions only. Agents and developers still decide how to act.
+Use `ew init` to install instructions or [start a session](orchestration.md)
+to coordinate issue work across selected projects.
 
 ## Example: prevent duplicate imports
 
@@ -38,8 +39,8 @@ before edits. One writer owns each file. Serialize changes to shared files.
 | Implementer | Investigate while tests are prepared, then implement and refactor |
 | Reviewer | Stay read-only, inspect the complete change and recheck fixes |
 
-Use only the roles needed. The CLI never launches agents. If working solo,
-describe self-review accurately.
+Use only the roles needed. Starting `ew session` explicitly requests project
+workers and an independent reviewer. For solo work describe self-review accurately.
 
 ## Select checks by risk
 
