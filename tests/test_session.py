@@ -97,8 +97,45 @@ print(json.dumps(sys.argv[1:]))
                           "repositoryRuleset": {"enforcement": "ACTIVE", "bypassActors": {"totalCount": 0}}})
         self.assertIn("Unit tests", self.invoke("alpha", "--check"))
         self.assertFalse(self.started.exists())
+        self.repo["viewerPermission"] = "ADMIN"
+        self.assertIn("still requires", self.invoke("alpha", "--solo", "--check"))
+        rules[0]["parameters"].update(requiredApprovingReviewCount=0, dismissStaleReviewsOnPush=False)
+        self.assertIn("Unit tests", self.invoke("alpha", "--solo", "--check"))
+        self.assertFalse(self.started.exists())
         rules[0]["repositoryRuleset"]["bypassActors"]["totalCount"] = 1
+        self.invoke("alpha", "--solo", code=2)
+        rules.pop(0)
+        self.invoke("alpha", "--solo", code=2)
+        self.assertFalse(self.started.exists())
+
+    def test_solo_admin_with_mandatory_pr_and_zero_approvals(self):
+        self.repo["viewerPermission"] = "ADMIN"
+        classic = self.repo["defaultBranchRef"]["branchProtectionRule"]
+        classic.update(requiredApprovingReviewCount=0, dismissesStaleReviews=False)
         self.invoke("alpha", code=2)
+        args = json.loads(self.invoke("alpha", "--solo"))
+        settings = json.loads(args[-1].splitlines()[-1])
+        self.assertIs(settings["solo"], True)
+        self.assertEqual(settings["projects"], {str(self.root / "alpha"): "manual"})
+        self.assertEqual(shlex.split(self.invoke("alpha", "--solo", "--dry-run")), ["codex", *args])
+
+    def test_solo_rejects_agent_merges_and_missing_protections(self):
+        for args in [("alpha", "--review", "autonomous"), ("alpha=supervised", "--dry-run"),
+                     ("alpha", "gamma=autonomous")]:
+            self.invoke(*args, "--solo", code=2)
+        classic = self.repo["defaultBranchRef"]["branchProtectionRule"]
+        classic.update(requiredApprovingReviewCount=0, dismissesStaleReviews=False)
+        for key, value in [("requiresApprovingReviews", False), ("requiredApprovingReviewCount", None),
+                           ("isAdminEnforced", False), ("bypassPullRequestAllowances", {"totalCount": 1}),
+                           ("requiredStatusCheckContexts", []), ("requiresStrictStatusChecks", False),
+                           ("allowsForcePushes", True), ("allowsDeletions", True)]:
+            with self.subTest(key=key):
+                old = classic[key]
+                classic[key] = value
+                self.invoke("alpha", "--solo", code=2)
+                classic[key] = old
+        self.repo["viewerPermission"] = "READ"
+        self.invoke("alpha", "--solo", code=2)
         self.assertFalse(self.started.exists())
 
     def test_no_launch_on_missing_safety_evidence(self):

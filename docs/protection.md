@@ -1,19 +1,21 @@
 # Protecting a project's default branch
 
 Use `ew protect` from your own account to inspect or set up a GitHub.com
-repository. Run [development sessions](orchestration.md) from an isolated
-agent environment. `ew init`, `doctor` and `upgrade` never contact GitHub.
+repository. `ew init`, `doctor` and `upgrade` never contact GitHub.
 
 ## Before enabling protection
 
-A PR author cannot approve their own PR. A sole owner who authors a PR
-needs another eligible reviewer, even for an open draft that predates the
-rule. For solo projects, let a separate agent identity author the PR. Review
-and merge from your owner account. Never give the agent your owner login.
+A PR author cannot approve their own PR. With zero required approvals you
+can inspect and merge your own PR after CI passes. Choose the same account
+mode on every invocation of `ew protect` and `ew session`.
 
-GitHub enforces a PR, at least one approval, dismissal of stale approvals on
-new changes and named CI checks on an up-to-date branch. Force pushes and
-branch deletion are blocked. The new ruleset has no bypass actors. An admin
+| Account mode | New ruleset | Session |
+| --- | --- | --- |
+| `--solo` | PR required, zero approvals | Shared Write or Admin account. You review and merge. |
+| Default | PR required, at least one approval, dismiss stale approvals | Isolated Write account. A different person approves. |
+
+Both require named CI checks on an up-to-date branch and block force pushes
+and branch deletion. The new ruleset has no bypass actors. An admin
 can still change the rules. See [GitHub's ruleset guide](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
 and [approval restrictions](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews).
 
@@ -24,10 +26,10 @@ job names below. The target is always the named repository's default branch,
 regardless of your working directory.
 
 ```sh
-ew protect OWNER/REPO
-ew protect OWNER/REPO --pr 42 --require 'Unit tests' --require 'Build'
-ew protect OWNER/REPO --pr 42 --require 'Unit tests' --require 'Build' --apply
-ew protect OWNER/REPO
+ew protect OWNER/REPO --solo
+ew protect OWNER/REPO --solo --pr 42 --require 'Unit tests' --require 'Build'
+ew protect OWNER/REPO --solo --pr 42 --require 'Unit tests' --require 'Build' --apply
+ew protect OWNER/REPO --solo
 ```
 
 1. **Inspect.** The first command checks effective classic protection and
@@ -48,10 +50,20 @@ ew protect OWNER/REPO
    or remove a job, edit the specific ruleset on GitHub. Adding another
    ruleset cannot loosen an existing requirement.
 
+**Already require one approval?** Solo mode warns and preserves it. To
+merge your own PRs, inspect the rules that target the default branch on
+GitHub. Set the required approval count to zero in each applicable rule
+while keeping the PR requirement enabled. Recheck with
+`ew protect OWNER/REPO --solo`. Omitting `--solo` when applying a new ruleset
+can add an approval requirement again.
+
 ## Check the agent account
 
-In a separate OS account or isolated environment, authenticate GitHub CLI
-as a dedicated author with Write access only. Keep personal tokens, SSH keys,
+For one account run `ew session --solo project-a project-b --check`. The
+launcher accepts `ADMIN` or `WRITE` and rejects agent merge policies.
+
+For the default mode, use a separate OS account or isolated environment.
+Sign in to GitHub CLI with Write access only. Keep personal tokens, SSH keys,
 production credentials and owner-authorized connectors out of that environment.
 Use trusted workflow code and HTTPS GitHub origins. From that environment run
 
@@ -60,19 +72,20 @@ gh auth status
 ew session project-a project-b --check
 ```
 
-The check requires GitHub to report `WRITE` and complete protection evidence
-for each selected repository. Classic rules must include administrators.
+The default mode requires GitHub to report `WRITE`. In either mode, classic
+rules must include administrators.
 Only rulesets with no bypass actors count. Missing or unreadable rules,
-partial results, an admin identity or a mismatched push URL stop the launch.
+partial results or a mismatched push URL stop the launch.
 A fine-grained token owned by an administrator can still report an admin role.
 Do not grant extra privileges to silence a failed check.
 
 ## What this cannot guarantee
 
-Passing checks and review cannot guarantee correctness. GitHub requires an
-eligible approval, but cannot distinguish a human from software using that
-person's credentials. A writer may merge a PR once GitHub's requirements pass.
-Manual mode tells the agent to leave that action to you. To enforce exclusive
-merge authority, use separate server-side restrictions where supported.
+Passing checks and review cannot guarantee correctness. GitHub cannot
+distinguish a human from software using that person's credentials. Agents
+using your admin account have its permissions, including the ability to
+change rules and merge eligible PRs. Manual merging is an instruction to
+the agent. To enforce exclusive merge authority, use separate server-side
+restrictions where supported.
 For projects with external effects, independently verify rollback and data
 recovery before merging. See the [PR template](../templates/pull-request.md).

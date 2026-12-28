@@ -66,7 +66,23 @@ else:
         self.assertEqual(payload["bypass_actors"], [])
         self.assertEqual({r["type"] for r in payload["rules"]},
                          {"deletion", "non_fast_forward", "pull_request", "required_status_checks"})
+        pr = next(r["parameters"] for r in payload["rules"] if r["type"] == "pull_request")
+        self.assertEqual(pr["required_approving_review_count"], 1)
+        self.assertTrue(pr["dismiss_stale_reviews_on_push"])
+        self.assertIn("already", self.invoke("--solo", "--require", "Build", "--apply"))
         self.assertIn("already", self.invoke("--require", "Build", "--apply"))
+
+    def test_solo_creates_mandatory_pr_with_no_approval_and_rechecks(self):
+        self.assertIn('"required_approving_review_count": 0', self.invoke("--solo", "--require", "Build"))
+        self.assertFalse(self.record.exists())
+        self.invoke("--solo", "--require", "Build", "--apply")
+        payload = json.loads(self.record.read_text())
+        rules = {r["type"]: r.get("parameters") for r in payload["rules"]}
+        self.assertEqual(rules["pull_request"]["required_approving_review_count"], 0)
+        self.assertTrue(rules["required_status_checks"]["strict_required_status_checks_policy"])
+        self.assertEqual(payload["bypass_actors"], [])
+        self.assertIn("already", self.invoke("--solo", "--require", "Build", "--apply"))
+        self.invoke(code=2)
 
     def test_fail_closed(self):
         self.invoke("--apply", code=2)

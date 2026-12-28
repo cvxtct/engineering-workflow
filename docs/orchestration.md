@@ -9,8 +9,9 @@ You can watch individual threads or ask the lead for a summary at any time.
 Use a trusted workflow checkout, Python 3.10+, Git, a signed-in Codex CLI
 with [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents?surface=cli)
 and GitHub CLI. First [configure branch protection](protection.md) as the
-owner. For live sessions use a separate environment with only the agent's
-Write account authenticated to GitHub. Each checkout needs one matching
+owner. The examples below use `--solo` to share your GitHub login and keep
+merging manual. Omit it for an isolated Write account with a separate
+human approver. Each checkout needs one matching
 HTTPS fetch and push URL on github.com for `origin`. Check the project's tests and dependencies
 are available in a fresh worktree. Installing the managed block is optional.
 
@@ -18,7 +19,7 @@ are available in a fresh worktree. Installing the managed block is optional.
 the executable. With projects checked out under `~/Dev`, try a preview.
 
 ```sh
-ew session storefront api --minutes 180 --dry-run
+ew session --solo storefront api --minutes 180 --dry-run
 ```
 
 Check the directory list, time budget and policies. A preview prints the
@@ -27,14 +28,14 @@ Run the live read-only check next. A failure in any selected repository
 blocks the entire launch. The printed preview is for inspection only.
 
 ```sh
-ew session storefront api --check
+ew session --solo storefront api --check
 ```
 
 Starting a session authorizes **implementation, commits, branch pushes,
 opening PRs and issue updates**. Each live launch repeats the check.
 
 ```sh
-ew session storefront api --minutes 180
+ew session --solo storefront api --minutes 180
 ```
 
 The terminal stays interactive. The lead checks the live queue, reports its
@@ -47,11 +48,11 @@ project. Restart with the intended selection.
 Run one of these examples. Project names are examples only.
 
 ```sh
-ew session                            # enter numbers such as 1 3 at the prompt
-ew session ui                         # one project
-ew session storefront api catalog     # three projects
-ew session --root ~/Labs api 'web ui'  # select siblings under another parent
-ew session storefront api=manual --workers 2 --max-open-prs 1
+ew session --solo                            # enter numbers such as 1 3 at the prompt
+ew session --solo ui                         # one project
+ew session --solo storefront api catalog     # three projects
+ew session --solo --root ~/Labs api 'web ui'  # select siblings under another parent
+ew session --solo storefront api --workers 2 --max-open-prs 1
 ew session --help
 ```
 
@@ -64,6 +65,7 @@ Names containing `=` are reserved for merge policies. Blank input cancels.
 
 | Setting | Default | Effect |
 | --- | --- | --- |
+| `--solo` | Off | Share one GitHub account, allow zero approvals and require manual merging |
 | `--minutes 90` | No deadline | Budget time for work and a final handoff |
 | `--workers 2` | 3 | Limit concurrent developers, one writer per repository |
 | `--max-open-prs 1` | 2 | Limit outstanding work per repository, including drafts and reserved slots |
@@ -98,9 +100,17 @@ reviewer works on one PR at a time.
 
 ## Keep the final decision
 
-All modes require a fresh human GitHub approval and green CI. The reviewer
-agent reports findings and never submits a GitHub approval. Your chat
-authorization is separate from GitHub review. Financial logic, migrations,
+Every session requires independent agent review and green CI. **With
+`--solo`, only you merge.** Inspect the final diff and checks on GitHub.
+When the branch requires zero approvals, use the merge button directly.
+If another reviewer is still required, the launcher warns you. The flag
+leaves those rules intact. It rejects `supervised` and `autonomous`, including
+per-project overrides. Agents using your login have the same GitHub
+permissions as you, so manual merging relies on them following instructions.
+
+Without `--solo`, all three policies require a fresh human GitHub approval.
+The reviewer agent reports findings and never submits a GitHub approval.
+Your chat authorization is separate from GitHub review. Financial logic, migrations,
 infrastructure, authentication and security-sensitive changes always go to
 you for manual merge under the session instructions.
 

@@ -41,6 +41,8 @@ before edits. One writer owns each file. Serialize changes to shared files.
 
 Use only the roles needed. Starting `ew session` explicitly requests project
 workers and an independent reviewer. For solo work describe self-review accurately.
+The `--solo` session flag selects a shared GitHub account. The independent
+reviewer still participates.
 
 ## Select checks by risk
 

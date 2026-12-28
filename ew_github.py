@@ -7,18 +7,19 @@ import subprocess
 import sys
 
 
-def protections(ref):
+def protections(repo, *, solo):
     """Count only enforced, non-bypassable protections on the default ref."""
+    ref = repo["defaultBranchRef"]
     required = set()
-    reviews = no_force = no_delete = False
+    no_force = no_delete = False
+    pr_rules = []
     classic = ref["branchProtectionRule"]
     if classic and classic["isAdminEnforced"] is True:
         no_force = classic["allowsForcePushes"] is False
         no_delete = classic["allowsDeletions"] is False
-        reviews = (classic["requiresApprovingReviews"] is True
-                   and classic["requiredApprovingReviewCount"] >= 1
-                   and classic["dismissesStaleReviews"] is True
-                   and classic["bypassPullRequestAllowances"]["totalCount"] == 0)
+        if (classic["requiresApprovingReviews"] is True
+                and classic["bypassPullRequestAllowances"]["totalCount"] == 0):
+            pr_rules.append((classic["requiredApprovingReviewCount"], classic["dismissesStaleReviews"]))
         if classic["requiresStatusChecks"] is True and classic["requiresStrictStatusChecks"] is True:
             required.update(classic["requiredStatusCheckContexts"])
 
@@ -31,7 +32,7 @@ def protections(ref):
             continue
         kind, params = rule["type"], rule["parameters"]
         if kind == "PULL_REQUEST":
-            reviews |= params["requiredApprovingReviewCount"] >= 1 and params["dismissStaleReviewsOnPush"] is True
+            pr_rules.append((params["requiredApprovingReviewCount"], params["dismissStaleReviewsOnPush"]))
         elif kind == "REQUIRED_STATUS_CHECKS" and params["strictRequiredStatusChecksPolicy"] is True:
             required.update(check["context"] for check in params["requiredStatusChecks"])
         elif kind == "NON_FAST_FORWARD":
@@ -39,8 +40,15 @@ def protections(ref):
         elif kind == "DELETION":
             no_delete = True
     missing = []
-    if not reviews:
+    if any(type(count) is not int or count < 0 for count, _ in pr_rules):
+        raise ValueError("Invalid required approval count.")
+    if not pr_rules:
+        missing.append("require pull requests")
+    elif not solo and not any(count >= 1 and stale is True for count, stale in pr_rules):
         missing.append("require PR approval and dismiss stale reviews")
+    elif solo and any(count for count, _ in pr_rules):
+        print(f"{repo['nameWithOwner']} ({ref['name']}) still requires another review. "
+              "Solo mode preserves existing rules.", file=sys.stderr)
     if not required or not all(isinstance(name, str) and name.strip() for name in required):
         missing.append("require named checks on an up-to-date branch")
     if not no_force or not no_delete:
@@ -48,7 +56,7 @@ def protections(ref):
     return required, missing
 
 
-def check_project(path):
+def check_project(path, *, solo):
     """Verify the effective GitHub policy and gh identity without writing."""
     urls = []
     for mode in ([], ["--push"]):
@@ -62,14 +70,16 @@ def check_project(path):
         raise ValueError("Expected one matching HTTPS GitHub fetch and push URL for origin.")
     repo, login = repository("/".join(match.groups()))
     ref = repo["defaultBranchRef"]
-    checks, missing = protections(ref)
+    checks, missing = protections(repo, solo=solo)
     if missing:
         raise ValueError("Protection incomplete (include admins, no bypass): " + ", ".join(missing))
-    print(f"{repo['nameWithOwner']} ({ref['name']}): fresh approval required, strict CI [{', '.join(sorted(checks))}]",
+    review = "PR required, you merge" if solo else "fresh approval required"
+    print(f"{repo['nameWithOwner']} ({ref['name']}): {review}, strict CI [{', '.join(sorted(checks))}]",
           file=sys.stderr)
-    if repo["viewerPermission"] != "WRITE":
-        raise ValueError(f"{login} has {repo['viewerPermission']} access. Use an isolated agent account with WRITE only.")
-    print(f"Agent account: {login} (WRITE)", file=sys.stderr)
+    role = repo["viewerPermission"]
+    if role != "WRITE" and not (solo and role == "ADMIN"):
+        raise ValueError(f"{login} has {role} access. Use WRITE or explicitly allow ADMIN with --solo.")
+    print(f"Agent account: {login} ({role})", file=sys.stderr)
 
 
 def api(*args, payload=None):
@@ -107,7 +117,7 @@ def protect(args):
     ref = repo["defaultBranchRef"]
     branch = ref["name"]
     print(f"{args.repo} ({branch}) as {login}")
-    required, missing = protections(ref)
+    required, missing = protections(repo, solo=args.solo)
     checks = sorted(set(args.require))
     if not missing and required.issuperset(checks):
         print("Protection already meets the requested policy. Required checks: " + ", ".join(sorted(required)))
@@ -136,7 +146,7 @@ def protect(args):
         "rules": [
             {"type": "deletion"}, {"type": "non_fast_forward"},
             {"type": "pull_request", "parameters": {
-                "required_approving_review_count": 1, "dismiss_stale_reviews_on_push": True,
+                "required_approving_review_count": 0 if args.solo else 1, "dismiss_stale_reviews_on_push": True,
                 "require_last_push_approval": False, "require_code_owner_review": False,
                 "required_review_thread_resolution": False,
             }},
@@ -146,7 +156,11 @@ def protect(args):
             }},
         ],
     }
-    print("PR authors cannot approve their own changes. Each required job must run on every PR.")
+    if args.solo:
+        print("This rule requires a PR with no minimum approvals. Existing rules still apply.")
+    else:
+        print("PR authors cannot approve their own changes. Use --solo for a single account.")
+    print("Each required job must run on every PR.")
     if not args.apply:
         print(json.dumps(policy, indent=2))
         print("Preview only. Use --apply to create this additional ruleset.")
@@ -156,7 +170,7 @@ def protect(args):
     print(f"Created ruleset {created['id']}. Checking effective protection.", flush=True)
     refreshed, _ = repository(args.repo)
     current = refreshed["defaultBranchRef"]
-    required, missing = protections(current)
+    required, missing = protections(refreshed, solo=args.solo)
     if current["name"] != branch or missing or not required.issuperset(checks):
         raise ValueError("Could not verify the new ruleset. Inspect GitHub before retrying.")
     print("Verified default branch protection.")
