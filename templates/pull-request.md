@@ -1,5 +1,7 @@
 ## Outcome
-Link the issue and explain the observable change.
+Explain the observable change. Use `Closes #123` only for full, authorized
+closure on the default branch. Otherwise use `Refs #123`. Replace the example
+with the actual issue number and verify the link after publishing.
 
 ## Evidence
 For each criterion, give the command or observation and its result. Identify skipped checks.

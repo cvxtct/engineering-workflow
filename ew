@@ -18,7 +18,7 @@ import ew_github
 
 ROOT = Path(__file__).resolve().parent
 POLICIES = ("manual", "supervised", "autonomous")
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 PROFILES = sorted(p.stem for p in (ROOT / "profiles").glob("*.md"))
 START = "<!-- engineering-workflow:"
 END = "<!-- /engineering-workflow -->"
