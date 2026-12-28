@@ -47,9 +47,10 @@ ew --version
 
 Inspect GitHub protection with `ew protect OWNER/REPO`. To preview a new
 ruleset, pass `--require` for each GitHub Actions job that runs on every PR.
-Only `--apply` creates a rule. Existing rules remain intact. See the
-[branch protection guide](docs/protection.md) before enabling this in a
-solo project. PR authors cannot approve their own changes.
+Only `--apply` creates a rule. Add `--solo` to require PRs and strict CI
+without requiring a second account to approve. The default requires one
+approval. Neither mode weakens existing rules. See the
+[branch protection guide](docs/protection.md).
 
 ## Coordinate projects from one terminal
 
@@ -57,16 +58,17 @@ With the symlink above, run this from any directory. Replace the example
 names with Git checkouts beside `engineering-workflow`.
 
 ```sh
-ew session storefront api --minutes 180 --dry-run
-ew session storefront api --check
-ew session storefront api --minutes 180
-ew session                 # pick projects by number instead
+ew session --solo storefront api --minutes 180 --dry-run
+ew session --solo storefront api --check
+ew session --solo storefront api --minutes 180
+ew session --solo          # pick projects by number instead
 ```
 
 A live session authorizes issue work, commits, pushes, PRs and tracker
-updates. Live launches require a separate GitHub account with Write access,
-protected default branches, fresh PR approvals and strict CI. An admin
-login blocks launch. **You merge by default.** Use `/subagents` inside Codex to
+updates. **With `--solo` you merge manually.** Agents share your account's
+permissions, including any admin rights. Without the flag, use a separate
+Write account and require fresh GitHub approvals. Both modes require
+protected branches and strict CI. Use `/subagents` inside Codex to
 inspect a worker. See the [orchestrator guide](docs/orchestration.md) for
 setup, review policies, limits, handoffs and printable posters.
 

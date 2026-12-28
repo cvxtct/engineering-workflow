@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Support a single GitHub account with `ew session --solo` and `ew protect --solo`.
+  Keep PRs and strict CI mandatory and reserve merging for the user.
 - Add `ew protect` to inspect, preview and explicitly apply default branch rules.
 - Add interactive Codex sessions with project selection, launch previews,
   issue queues, independent review and per-project merge policies.

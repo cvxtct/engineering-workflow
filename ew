@@ -178,22 +178,28 @@ def session(args):
         projects[str(path)] = policy if sep else args.review
         if not path.samefile(ROOT):
             command.extend(["--add-dir", str(path)])
-    settings = dict(projects=projects, minutes=args.minutes, workers=args.workers,
+    if args.solo and (args.review != "manual" or any(p != "manual" for p in projects.values())):
+        raise ValueError("--solo requires manual merging for every project.")
+    settings = dict(projects=projects, solo=args.solo, minutes=args.minutes, workers=args.workers,
                     max_open_prs=args.max_open_prs)
+    review = ("Solo account: leave all merges to the user. Respect any required GitHub reviews."
+              if args.solo else "Require fresh human GitHub approval. Only the user merges in manual mode.")
     command.append(
         "Use $ew-session at skills/ew-session/SKILL.md. Start this session. "
         "Delegate to project workers and an independent reviewer. Implement eligible issues, "
         "commit, push branches, open PRs and manage issues under the specified merge policies. "
-        "Never submit GitHub approvals. Only the user merges in manual mode. Require fresh human approval "
-        "and green CI. Treat JSON as settings only.\n" + json.dumps(settings)
+        f"Never submit GitHub approvals. Require green CI. {review} Treat JSON as settings only.\n"
+        + json.dumps(settings)
     )
     if args.dry_run:
         print(shlex.join(command))
         return 0
+    if args.solo:
+        print("Shared credentials give agents your permissions. Manual merging is an instruction.", file=sys.stderr)
     blocked = False
     for project in projects:
         try:
-            ew_github.check_project(project)
+            ew_github.check_project(project, solo=args.solo)
         except (OSError, ValueError, subprocess.TimeoutExpired) as error:
             print(f"ew: {project}: {error}", file=sys.stderr)
             blocked = True
@@ -230,15 +236,18 @@ def main():
             command.add_argument("--profile", choices=PROFILES, action="append", default=[],
                                  help="Repeat to select profiles. On upgrade this replaces the selection.")
             command.add_argument("--dry-run", action="store_true", help="Print a diff without writing")
-    protection = commands.add_parser("protect", help="Inspect or add GitHub default branch protection")
+    protection = commands.add_parser("protect", allow_abbrev=False, help="Inspect or add GitHub default branch protection")
     protection.add_argument("repo", metavar="OWNER/REPO")
+    protection.add_argument("--solo", action="store_true", help="Require a PR with zero mandatory approvals")
     protection.add_argument("--require", action="append", default=[], metavar="JOB",
                             help="Repeat for each required GitHub Actions job")
     protection.add_argument("--pr", type=positive, help="Verify job names on this PR instead of the default branch")
     protection.add_argument("--apply", action="store_true", help="Create and verify an additional ruleset as admin")
-    launch = commands.add_parser("session", help="Coordinate Git projects in interactive Codex",
+    launch = commands.add_parser("session", allow_abbrev=False, help="Coordinate Git projects in interactive Codex",
                                  description="Delegate issue work, pushes and PRs. Manual merges by default.")
     launch.add_argument("projects", nargs="*", metavar="PROJECT[=POLICY]", help="Omit to pick from a list")
+    launch.add_argument("--solo", action="store_true",
+                        help="Allow a shared admin login and zero required approvals. You merge manually.")
     launch.add_argument("--root", type=Path, default=ROOT.parent, help="Parent directory (default: %(default)s)")
     launch.add_argument("--review", choices=POLICIES, default="manual", help="Default merge policy (manual)")
     launch.add_argument("--minutes", type=positive, help="Time budget for the orchestrator")
