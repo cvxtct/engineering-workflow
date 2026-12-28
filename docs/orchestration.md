@@ -98,6 +98,41 @@ reviewer works on one PR at a time.
    links evidence, closes completed issues where authorized and updates linked
    roadmaps. Unmet criteria keep the issue open.
 
+## GitHub issue lifecycle
+
+The [core instructions](../templates/core.md#github-issue-lifecycle) apply both
+to installed projects and to the session lead. Provision `in-progress` once
+per repository. Keep the triage label so releasing a claim restores eligibility.
+The lead verifies the claim before dispatch. Concurrent sessions can still
+race to add a label. Recheck ownership and active PRs before resuming.
+
+For example, after claiming issue 42, open the full fix against the default
+branch with `Closes #42` in the description. Check the actual link with
+`gh pr view 57 --json baseRefName,closingIssuesReferences`. Confirm the
+repository and issue, and check for unintended closures. Use `Refs #42`
+when more work or a separate closure decision remains. A plain mention
+does not supply a closing link to the queue.
+
+| Live evidence, in priority order | Open queue |
+| --- | --- |
+| Missing linked PR details or disagreeing PRs | Unknown |
+| Claim only, draft, failed checks or changes requested | In progress |
+| Outstanding GitHub review request or required review | Awaiting review |
+| Non-draft, successful checks, clean merge state and no outstanding reviews or changes | Ready to merge |
+| Remaining inconclusive checks or merge state | Unknown |
+
+A local agent review does not create a GitHub review request. A PR can skip
+Awaiting review when no GitHub review is requested or required. Check the
+session's independent review and merge policy separately.
+
+Before handoff, post any required explanation and check that all acceptance
+criteria are covered. With auto-close enabled, merging the linked PR closes
+the issue even after the session exits. The next open-issue refresh drops it.
+On resume verify the merge and closure, clean up the claim and update the
+roadmap. If auto-close was disabled or the link was deferred, verify and
+close eligible work explicitly. A closed, unmerged PR leaves the issue open.
+Record any pending cleanup in the handoff. No background worker runs after exit.
+
 ## Keep the final decision
 
 Every session requires independent agent review and green CI. **With
@@ -135,7 +170,7 @@ Send instructions to the lead in the main thread. For example:
 - “Pause API and finish the active Storefront issue.”
 - “Hold PR #42 for my final review. Explain the rollback risk.”
 - “Send PR #42 back to its author for a regression test.”
-- “I merged PR #42. Verify the outcome before closing the issue.”
+- “I merged PR #42. Verify the outcome and reconcile issue closure.”
 - “Wrap up now. Start no new issues and save handoffs.”
 
 The lead yields when only blockers or human decisions remain. It does not

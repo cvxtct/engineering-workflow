@@ -1,5 +1,6 @@
 """Black-box checks against temporary projects. No credentials or network needed."""
 
+import hashlib
 from pathlib import Path
 import shutil
 import stat
@@ -72,6 +73,21 @@ class WorkflowTests(unittest.TestCase):
         self.invoke("upgrade")
         self.invoke("doctor")
         self.assertIn("### Terraform", self.file.read_text())
+
+    def test_issue_lifecycle_on_install_and_upgrade(self):
+        self.invoke("init")
+        installed = self.file.read_text()
+        for term in ("in-progress", "Closes #", "Awaiting review", "Ready to merge"):
+            self.assertIn(term, installed)
+
+        # A valid 0.1.0 core-only snapshot with local guidance.
+        body = "## Engineering workflow\n\nOriginal instructions."
+        checksum = hashlib.sha256(f"0.1.0\n-\n{body}".encode()).hexdigest()
+        self.file.write_text(f"Local rules\n<!-- engineering-workflow: v0.1.0 profiles=- sha256={checksum} -->\n"
+                             f"{body}\n<!-- /engineering-workflow -->\n")
+        self.invoke("upgrade")
+        self.assertEqual(self.file.read_text(), "Local rules\n" + installed)
+        self.invoke("doctor")
 
     def test_refuse_corrupt_or_duplicate_block(self):
         self.invoke("init")

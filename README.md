@@ -23,10 +23,10 @@ demo=$(mktemp -d)
 cat "$demo/AGENTS.md"
 ```
 
-Expected output from the first release's health check:
+Expected output from the health check:
 
 ```text
-Installed 0.1.0 | local CLI 0.1.0 | profiles: research, rust
+Installed 0.2.0 | local CLI 0.2.0 | profiles: research, rust
 Workflow matches this checkout.
 ```
 
@@ -111,6 +111,10 @@ review and handoffs. Combine any of the following optional profiles.
 | [python](profiles/python.md) | Environments, testing, cleanup and cancellation |
 | [terraform](profiles/terraform.md) | Plan review, sensitive state and approval boundaries |
 | [research](profiles/research.md) | Holdouts, leakage, uncertainty and reproducibility |
+
+For GitHub issue work, provide the repository's `in-progress` label. The
+[issue lifecycle](docs/orchestration.md#github-issue-lifecycle) uses that label
+and GitHub closing links so a manual merge can close the issue after a session ends.
 
 Only the core and selected profile text are installed. Installation leaves
 global settings alone and runs no agents, project commands or GitHub actions.

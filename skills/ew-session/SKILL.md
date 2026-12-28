@@ -62,11 +62,18 @@ developers and one shared independent reviewer. No nested delegation.
 
 ## Dispatch and replenish
 
+The lead owns GitHub issue transitions. Read and apply the GitHub issue
+lifecycle in `templates/core.md` from the workflow checkout, including for
+older installations. Run the safety checks above for every tracker write.
+Reconcile previously merged or abandoned session work on resume.
+
 1. Prioritize outstanding fixes and explicitly resumed work. Never take over
    someone else's branch or PR. For new work select open, fully specified
    `ready-for-agent` issues in active roadmap order, then oldest first. Skip
    blocked, already covered, conflicting or ambiguous work. Recheck the
-   tracker and PRs immediately before assigning. Leave unknowns for the user.
+   tracker and PRs immediately before assigning. Skip `in-progress` for new
+   work even if still labelled `ready-for-agent`. Claim and verify the issue
+   before dispatch. Stop that assignment if the claim cannot be verified.
 2. Run one writer per repository, at most `workers` concurrently, rotating
    through selected repositories. Count open PRs including drafts and reserved
    new implementations toward `max_open_prs` per repository. At capacity,
@@ -81,8 +88,9 @@ developers and one shared independent reviewer. No nested delegation.
 4. Require the developer to read the project guidance inside the worktree,
    reproduce failures, implement and test the smallest change, run the
    documented checks and inspect the diff. Commit only scoped files, push
-   the issue branch and open one PR against the verified base. Reference
-   the issue without auto-closing it. Include criteria, evidence, skipped
+   the issue branch and open one PR against the verified base. Specify the
+   permitted closing or reference-only link in the assignment. Verify it
+   after publication. Include criteria, evidence, skipped
    checks, risks and rollback. Verify the published PR and return the URL,
    exact head SHA and test results. Never merge or close issues as a worker.
 5. On each result, process pending stop or pause requests first. Otherwise
@@ -129,14 +137,17 @@ developers and one shared independent reviewer. No nested delegation.
   Never merge with a failing check or stale review. Use a head-pinned
   merge (e.g. `gh pr merge --match-head-commit` with the reviewed SHA).
   Never bypass protections. Verify the actual merge before marking work done.
+- Before merge or manual handoff, recheck scope, closing links and required
+  issue comments. Never hand off an unsafe closing link as ready.
 - After merge, including a manual merge, verify acceptance criteria and
-  tracker state. Link evidence, explain closure and close only completed,
+  tracker state. Verify automatic closure first. Link evidence and explain any
+  manual closure. Close only completed,
   authorized issues. Update linked roadmap entries as applicable. Refresh
   dependencies before dispatching follow-up work.
 
 ## Steer and finish
 
-On status requests report one row per issue with owner, PR, checks, review,
+On status requests report one row per issue with queue state, owner, PR, checks, review,
 blocker and next action. Apply pauses and priority changes to the queue and
 notify affected workers. On wrap-up, budget exhaustion or interruption stop
 dispatch, request safe checkpoints and reconcile in-flight operations before
