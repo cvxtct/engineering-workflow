@@ -20,6 +20,7 @@ class WorkflowTests(unittest.TestCase):
         self.file = self.project / "AGENTS.md"
         source = Path(__file__).resolve().parents[1]
         shutil.copy(source / "ew", self.cli)
+        shutil.copy(source / "ew_github.py", self.root)
         for folder in ("profiles", "templates"):
             shutil.copytree(source / folder, self.root / folder)
 

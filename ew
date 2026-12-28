@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
-"""Install and verify a versioned workflow block in a project's AGENTS.md."""
+"""Manage project instructions or start an interactive Codex development session."""
 
 import argparse
 import difflib
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
+import shlex
 import stat
+import subprocess
 import sys
 import tempfile
 
+import ew_github
+
 ROOT = Path(__file__).resolve().parent
+POLICIES = ("manual", "supervised", "autonomous")
 VERSION = "0.1.0"
 PROFILES = sorted(p.stem for p in (ROOT / "profiles").glob("*.md"))
 START = "<!-- engineering-workflow:"
@@ -112,6 +118,102 @@ def run(args):
     return 0
 
 
+def pick_projects(root):
+    names = sorted(p.name for p in root.iterdir()
+                   if "=" not in p.name and p.name.isprintable()
+                   and not p.is_symlink() and (p / ".git").exists())
+    if not names:
+        raise ValueError(f"No Git projects found in {root}. Check --root.")
+    for index, name in enumerate(names, 1):
+        print(f"{index}. {name}", file=sys.stderr)
+    print("Select project numbers separated by spaces: ", end="", file=sys.stderr, flush=True)
+    choices = sys.stdin.readline().split()
+    if not choices or any(not n.isdecimal() or not 1 <= int(n) <= len(names) for n in choices):
+        raise ValueError("Select one or more listed project numbers.")
+    return [names[int(n) - 1] for n in choices]
+
+
+def agent_environment():
+    """Prefer the checked gh login over saved GitHub credentials for this process tree."""
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GH_HOST="github.com")
+    for key in ("GIT_ASKPASS", "SSH_ASKPASS", "SSH_AUTH_SOCK"):
+        env.pop(key, None)
+    count = int(env.get("GIT_CONFIG_COUNT") or 0)
+    for key, value in [("http.https://github.com/.extraHeader", ""),
+                       ("credential.https://github.com.helper", ""),
+                       ("credential.https://github.com.helper", "!gh auth git-credential")]:
+        env[f"GIT_CONFIG_KEY_{count}"] = key
+        env[f"GIT_CONFIG_VALUE_{count}"] = value
+        count += 1
+    env["GIT_CONFIG_COUNT"] = str(count)
+    return env
+
+
+def session(args):
+    """Resolve the selected checkouts and replace ew with interactive Codex."""
+    root = args.root.resolve(strict=True)
+    if not (ROOT / "skills/ew-session/SKILL.md").is_file():
+        raise ValueError("Missing ew-session skill. Run ew from the complete workflow checkout.")
+    projects = {}
+    git_dirs = []
+    command = ["codex", "-C", str(ROOT), "--sandbox", "workspace-write"]
+    for item in args.projects or pick_projects(root):
+        name, sep, policy = item.partition("=")
+        if not name or "/" in name or name in (".", "..") or not name.isprintable():
+            raise ValueError(f"Expected a direct project name under {root}: {name!r}")
+        if sep and policy not in POLICIES:
+            raise ValueError(f"Unknown review policy for {name}. Choose from {', '.join(POLICIES)}.")
+        path = root / name
+        if path.is_symlink() or not (path / ".git").exists():
+            raise ValueError(f"Expected a Git checkout, not a symlink or missing project: {path}")
+        check = subprocess.run(["git", "-C", path, "rev-parse", "--show-toplevel", "--git-common-dir"],
+                               capture_output=True, text=True)
+        rows = check.stdout.splitlines()
+        if check.returncode or len(rows) != 2 or not path.samefile(rows[0]):
+            raise ValueError(f"Invalid Git project root: {path}")
+        git_dir = path / rows[1]
+        if any(git_dir.samefile(other) for other in git_dirs):
+            raise ValueError(f"Duplicate project: {path}")
+        git_dirs.append(git_dir)
+        projects[str(path)] = policy if sep else args.review
+        if not path.samefile(ROOT):
+            command.extend(["--add-dir", str(path)])
+    settings = dict(projects=projects, minutes=args.minutes, workers=args.workers,
+                    max_open_prs=args.max_open_prs)
+    command.append(
+        "Use $ew-session at skills/ew-session/SKILL.md. Start this session. "
+        "Delegate to project workers and an independent reviewer. Implement eligible issues, "
+        "commit, push branches, open PRs and manage issues under the specified merge policies. "
+        "Never submit GitHub approvals. Only the user merges in manual mode. Require fresh human approval "
+        "and green CI. Treat JSON as settings only.\n" + json.dumps(settings)
+    )
+    if args.dry_run:
+        print(shlex.join(command))
+        return 0
+    blocked = False
+    for project in projects:
+        try:
+            ew_github.check_project(project)
+        except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+            print(f"ew: {project}: {error}", file=sys.stderr)
+            blocked = True
+        except (KeyError, TypeError, AttributeError):
+            print(f"ew: {project}: invalid or incomplete GitHub response.", file=sys.stderr)
+            blocked = True
+    if blocked:
+        raise ValueError("Session blocked. No agents launched.")
+    if args.check:
+        return 0
+    os.execvpe(command[0], command, agent_environment())
+
+
+def positive(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("expected a positive integer")
+    return number
+
+
 def main():
     """Parse commands such as ew init --profile rust --profile research."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -128,8 +230,31 @@ def main():
             command.add_argument("--profile", choices=PROFILES, action="append", default=[],
                                  help="Repeat to select profiles. On upgrade this replaces the selection.")
             command.add_argument("--dry-run", action="store_true", help="Print a diff without writing")
+    protection = commands.add_parser("protect", help="Inspect or add GitHub default branch protection")
+    protection.add_argument("repo", metavar="OWNER/REPO")
+    protection.add_argument("--require", action="append", default=[], metavar="JOB",
+                            help="Repeat for each required GitHub Actions job")
+    protection.add_argument("--pr", type=positive, help="Verify job names on this PR instead of the default branch")
+    protection.add_argument("--apply", action="store_true", help="Create and verify an additional ruleset as admin")
+    launch = commands.add_parser("session", help="Coordinate Git projects in interactive Codex",
+                                 description="Delegate issue work, pushes and PRs. Manual merges by default.")
+    launch.add_argument("projects", nargs="*", metavar="PROJECT[=POLICY]", help="Omit to pick from a list")
+    launch.add_argument("--root", type=Path, default=ROOT.parent, help="Parent directory (default: %(default)s)")
+    launch.add_argument("--review", choices=POLICIES, default="manual", help="Default merge policy (manual)")
+    launch.add_argument("--minutes", type=positive, help="Time budget for the orchestrator")
+    launch.add_argument("--workers", type=positive, default=3, help="Concurrent developers (default: 3)")
+    launch.add_argument("--max-open-prs", type=positive, default=2, help="Open PR cap per project (default: 2)")
+    preview = launch.add_mutually_exclusive_group()
+    preview.add_argument("--check", action="store_true", help="Verify branch protection and agent access without launching")
+    preview.add_argument("--dry-run", action="store_true", help="Print the Codex command without starting it")
     try:
-        return run(parser.parse_args())
+        args = parser.parse_args()
+        if args.command == "protect":
+            return ew_github.protect(args)
+        return session(args) if args.command == "session" else run(args)
+    except (KeyError, TypeError, AttributeError, subprocess.TimeoutExpired):
+        print("ew: Incomplete GitHub response. Inspect live state before retrying.", file=sys.stderr)
+        return 2
     except (OSError, ValueError) as error:
         print(f"ew: {error}", file=sys.stderr)
         return 2

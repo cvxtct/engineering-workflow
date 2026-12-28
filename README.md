@@ -6,7 +6,8 @@ owns its build commands, domain rules and release decisions.
 `ew` is a small Python CLI that adds a versioned section to `AGENTS.md`.
 Preview changes, commit the result and upgrade projects independently.
 A teammate or coding agent can read the committed file without installing
-the CLI. Everything runs locally with the Python standard library.
+the CLI. The installer uses only the Python standard library. The optional
+`ew session` command starts interactive Codex across projects you choose.
 
 ## Try it in a temporary directory
 
@@ -42,7 +43,34 @@ export PATH="$HOME/.local/bin:$PATH"
 ew --version
 ```
 
-## Use in a project
+## Protect the default branch
+
+Inspect GitHub protection with `ew protect OWNER/REPO`. To preview a new
+ruleset, pass `--require` for each GitHub Actions job that runs on every PR.
+Only `--apply` creates a rule. Existing rules remain intact. See the
+[branch protection guide](docs/protection.md) before enabling this in a
+solo project. PR authors cannot approve their own changes.
+
+## Coordinate projects from one terminal
+
+With the symlink above, run this from any directory. Replace the example
+names with Git checkouts beside `engineering-workflow`.
+
+```sh
+ew session storefront api --minutes 180 --dry-run
+ew session storefront api --check
+ew session storefront api --minutes 180
+ew session                 # pick projects by number instead
+```
+
+A live session authorizes issue work, commits, pushes, PRs and tracker
+updates. Live launches require a separate GitHub account with Write access,
+protected default branches, fresh PR approvals and strict CI. An admin
+login blocks launch. **You merge by default.** Use `/subagents` inside Codex to
+inspect a worker. See the [orchestrator guide](docs/orchestration.md) for
+setup, review policies, limits, handoffs and printable posters.
+
+## Install instructions in a project
 
 Run from the target project's root. Preview first, especially if your project
 already has agent instructions.
@@ -65,7 +93,7 @@ for integrating existing instructions, version pinning and rollback.
 | `ew upgrade` | Refresh an intact block and preserve the profile selection |
 | `ew upgrade --profile rust --profile research` | Replace the selection with these two profiles |
 
-All commands accept `--path DIRECTORY` after the command. The default is
+These installation commands accept `--path DIRECTORY`. The default is
 the working directory, even inside a Git subdirectory. Exit status 0 means
 success, 1 means doctor found an available change and 2 means invalid
 input, a conflict or an I/O failure.
@@ -82,13 +110,14 @@ review and handoffs. Combine any of the following optional profiles.
 | [terraform](profiles/terraform.md) | Plan review, sensitive state and approval boundaries |
 | [research](profiles/research.md) | Holdouts, leakage, uncertainty and reproducibility |
 
-Only the core and selected profile text are installed. The CLI does not change
-global settings, run project commands, launch agents or post to GitHub.
+Only the core and selected profile text are installed. Installation leaves
+global settings alone and runs no agents, project commands or GitHub actions.
 These instructions guide behavior. They do not enforce permissions or replace CI.
 
 ## Guides and templates
 
 - [Running a task](docs/workflow.md) walks through duplicate imports after a timeout.
+- [Session orchestration](docs/orchestration.md) covers the interactive launcher and [session skill](skills/ew-session/SKILL.md).
 - [Issue](templates/issue.md), [handoff](templates/handoff.md) and [PR](templates/pull-request.md) templates capture scope and evidence.
 - [Glossary](templates/GLOSSARY.md), [decision record](templates/adr.md) and [experiment](templates/experiment.md) templates preserve project knowledge.
 - [Optional review skill](skills/ew-review/SKILL.md) provides a read-only review checklist.
