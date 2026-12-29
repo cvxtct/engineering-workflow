@@ -60,7 +60,7 @@ developers and one shared independent reviewer. No nested delegation.
   last good state. Propose a revert PR. Do not rewrite history, restore data
   or trigger external compensating actions without specific authorization.
 
-## Dispatch and replenish
+## Repeat batches per repository
 
 The lead owns GitHub issue transitions. Read and apply the GitHub issue
 lifecycle in `templates/core.md` from the workflow checkout, including for
@@ -72,13 +72,16 @@ Reconcile previously merged or abandoned session work on resume.
    `ready-for-agent` issues in active roadmap order, then oldest first. Skip
    blocked, already covered, conflicting or ambiguous work. Recheck the
    tracker and PRs immediately before assigning. Skip `in-progress` for new
-   work even if still labelled `ready-for-agent`. Claim and verify the issue
-   before dispatch. Stop that assignment if the claim cannot be verified.
+   work even if still labelled `ready-for-agent`. Keep dependencies blocked
+   until their prerequisites are verified.
 2. Run one writer per repository, at most `workers` concurrently, rotating
-   through selected repositories. Count open PRs including drafts and reserved
-   new implementations toward `max_open_prs` per repository. At capacity,
-   only work on existing PRs. Keep a ledger of issue, owner, branch, worktree,
-   PR, head SHA, checks, review and next step. Avoid duplicate assignments.
+   through selected repositories. Start each batch with the free slots under
+   `max_open_prs` (default two). Count all open PRs including drafts and
+   reserved implementations without double counting. Recheck capacity before
+   each dispatch. At capacity only work on existing PRs. Claim and verify
+   each new issue before dispatch. Stop that assignment if the claim fails.
+   Track batch membership, issue, owner, branch, worktree, PR,
+   head SHA, checks, review and next step. Resume unfinished batches first.
 3. Give each developer the original criteria, absolute paths, repo rules,
    scope and this task's write boundaries. Reuse an existing session
    worktree on resume. Otherwise fetch the verified base and create a
@@ -93,13 +96,28 @@ Reconcile previously merged or abandoned session work on resume.
    after publication. Include criteria, evidence, skipped
    checks, risks and rollback. Verify the published PR and return the URL,
    exact head SHA and test results. Never merge or close issues as a worker.
-5. On each result, process pending stop or pause requests first. Otherwise
-   queue independent review and CI, then immediately assign
-   the next eligible independent issue within budget. Keep dependent work
-   blocked until its prerequisites are actually satisfied. Prioritize fixes
-   when a writer is free. Use bounded waits for active agents and CI. Release
-   idle agents so review has a slot. If only human decisions or blockers
-   remain, report them and yield. Never busy-poll or invent work.
+5. On each result honor stops and pauses first. Queue independent review and
+   CI, prioritize fixes and release idle agents for review. Use bounded
+   waits for active agents and CI. Fill the batch
+   with independent issues until its initial slots are used, capacity is
+   reached or no independent issue remains. Then finish that batch before
+   starting another in this repository. Other repositories continue.
+6. If more work awaits a manual merge (including dependent issues), report
+   the ready PRs and stay in the interactive turn. Check GitHub during other
+   work or after bounded waits when idle (start at 60 seconds, back off to
+   five minutes, respect the deadline). Check immediately on a merge report.
+   Use `gh pr view NUMBER --repo OWNER/REPO --json state,mergedAt,headRefOid,baseRefOid`
+   for each pending PR. Require `MERGED` and a merge timestamp. Recheck
+   review and CI on remaining PRs when the base or head changes. Report
+   missing evidence or access failures and hold that project.
+7. Reconcile each verified merge as described below. Once all batch PRs
+   have merged and their outcomes are verified, refresh the default branch,
+   open PRs, issues and blockers and return to step 1 without a new prompt.
+   For five independent issues with two free slots, run 2, then 2, then 1.
+   A closed unmerged PR needs a decision before retrying. Never auto-reopen it.
+   When all projects have finished review and no further issues can proceed
+   even after the pending merges, hand off the final PRs and yield. Also
+   yield if only explicit holds or other blockers remain. Never busy-poll.
 
 ## Review and merge
 
@@ -152,6 +170,7 @@ blocker and next action. Apply pauses and priority changes to the queue and
 notify affected workers. On wrap-up, budget exhaustion or interruption stop
 dispatch, request safe checkpoints and reconcile in-flight operations before
 retrying. Keep local handoffs under `.ew-handoffs/<project>/<issue>.md` using
-`templates/handoff.md`. Preserve worktrees and report any unconfirmed actions,
+`templates/handoff.md`. Record the current batch and pending merges in the
+handoff. Preserve worktrees and report any unconfirmed actions,
 unchecked changes and decisions needed. On resume revalidate the live state
 and current permissions before continuing.
