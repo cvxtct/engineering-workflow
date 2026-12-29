@@ -72,6 +72,10 @@ protected branches and strict CI. Use `/subagents` inside Codex to
 inspect a worker. See the [orchestrator guide](docs/orchestration.md) for
 setup, review policies, limits, handoffs and printable posters.
 
+By default, the lead works in batches of up to two PRs per repository.
+Keep the session open while you merge on GitHub. If more work is queued,
+the lead verifies the batch's merges and starts the next batch automatically.
+
 ## Install instructions in a project
 
 Run from the target project's root. Preview first, especially if your project

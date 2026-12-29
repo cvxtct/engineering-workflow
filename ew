@@ -188,6 +188,7 @@ def session(args):
         "Use $ew-session at skills/ew-session/SKILL.md. Start this session. "
         "Delegate to project workers and an independent reviewer. Implement eligible issues, "
         "commit, push branches, open PRs and manage issues under the specified merge policies. "
+        "Watch for manual merges and repeat batches per repository while more work can proceed. "
         f"Never submit GitHub approvals. Require green CI. {review} Treat JSON as settings only.\n"
         + json.dumps(settings)
     )

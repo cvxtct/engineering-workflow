@@ -77,6 +77,20 @@ All numeric options take positive integers. Codex capacity can further limit
 parallel work. The lead rotates projects through available slots. One shared
 reviewer works on one PR at a time.
 
+## Work through a queue in batches
+
+With five independent issues and two free PR slots, the lead works through
+**2, then 2, then 1**. Merge the first pair on GitHub as each PR clears
+review and CI. The lead verifies each merge, then picks the next batch from
+the updated queue once both have merged. Other repositories run independently.
+A batch can be smaller if a slot is occupied or the next issue depends on
+the current change.
+
+Keep the session open. While more work depends on a manual merge, the lead
+checks GitHub during other work or every one to five minutes when idle.
+You can report a merge to prompt an immediate check. Waiting counts toward
+`--minutes`. With no deadline, ask the lead to wrap up to stop waiting.
+
 ## Follow one issue through the queue
 
 1. **Select.** The lead checks existing branches, worktrees, PRs, CI, comments
@@ -86,7 +100,7 @@ reviewer works on one PR at a time.
    dedicated branch in a linked worktree. They test, inspect the diff, commit,
    push and open a PR with evidence, risks and a link to the issue.
 3. **Continue.** While that PR waits, the developer may pick another independent
-   issue. With one open PR and the default cap, one slot remains. Two open
+   issue in the same batch. Starting with one existing PR leaves one slot. Two open
    PRs, even drafts by other authors, pause new work in that project. Fixes
    to session PRs can still proceed. A blocked project leaves others running.
 4. **Review.** A separate read-only agent checks the original criteria,
@@ -151,7 +165,7 @@ you for manual merge under the session instructions.
 
 | Policy | Who merges? |
 | --- | --- |
-| `manual` | You merge on GitHub. Tell the lead when done so it can verify completion. |
+| `manual` | You merge on GitHub. The lead checks for merges while more work awaits them. |
 | `supervised` | You review and authorize the specific PR and revision. The lead rechecks it and merges. |
 | `autonomous` | The lead may merge eligible session PRs after human GitHub approval without a second chat prompt. |
 
@@ -173,8 +187,9 @@ Send instructions to the lead in the main thread. For example:
 - “I merged PR #42. Verify the outcome and reconcile issue closure.”
 - “Wrap up now. Start no new issues and save handoffs.”
 
-The lead yields when only blockers or human decisions remain. It does not
-run a background scheduler. Keep your laptop awake during local work and ask
+The lead hands off the final PRs when no further work can proceed after
+those merges. It also yields for unresolved blockers or explicit holds.
+No background scheduler runs after exit. Keep your laptop awake and ask
 for a handoff before closing it. After an interruption start the same selection
 again. The lead reconciles local notes, branches, GitHub and CI before retrying.
 Check any missing handoff manually after an abrupt shutdown.
