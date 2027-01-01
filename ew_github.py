@@ -56,8 +56,7 @@ def protections(repo, *, solo):
     return required, missing
 
 
-def check_project(path, *, solo):
-    """Verify the effective GitHub policy and gh identity without writing."""
+def origin(path):
     urls = []
     for mode in ([], ["--push"]):
         result = subprocess.run(["git", "-C", path, "remote", "get-url", "--all", *mode, "origin"],
@@ -68,7 +67,12 @@ def check_project(path, *, solo):
     match = re.fullmatch(r"https://github\.com/([\w-]+)/([\w.-]+?)(?:\.git)?", urls[0], re.ASCII)
     if not match or urls[0] != urls[1]:
         raise ValueError("Expected one matching HTTPS GitHub fetch and push URL for origin.")
-    repo, login = repository("/".join(match.groups()))
+    return "/".join(match.groups())
+
+
+def check_project(path, *, solo):
+    """Verify the effective GitHub policy and gh identity without writing."""
+    repo, login = repository(origin(path))
     ref = repo["defaultBranchRef"]
     checks, missing = protections(repo, solo=solo)
     if missing:

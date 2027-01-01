@@ -1,0 +1,398 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "timestamp",
+    "event_id",
+    "producer",
+    "project",
+    "task_id",
+    "attempt_id",
+    "session_id",
+    "event",
+    "mode"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$"
+    },
+    "producer": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$"
+    },
+    "attempt_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$"
+    },
+    "assignment_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$"
+    },
+    "agent_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$"
+    },
+    "decision_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$"
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "1.0"
+      ]
+    },
+    "event": {
+      "type": "string",
+      "enum": [
+        "task_created",
+        "task_started",
+        "task_blocked",
+        "task_resumed",
+        "task_completed",
+        "task_failed",
+        "task_cancelled",
+        "assignment_assigned",
+        "assignment_started",
+        "assignment_completed",
+        "assignment_failed",
+        "assignment_interrupted",
+        "assignment_revised",
+        "implementation_started",
+        "implementation_completed",
+        "implementation_failed",
+        "review_requested",
+        "review_started",
+        "review_approved",
+        "review_changes_requested",
+        "review_completed",
+        "rework_requested",
+        "rework_started",
+        "rework_completed",
+        "pr_opened",
+        "pr_updated",
+        "pr_ready",
+        "pr_merged",
+        "pr_closed",
+        "verification_started",
+        "verification_passed",
+        "verification_failed",
+        "verification_unknown",
+        "decision_required",
+        "decision_resolved",
+        "decision_cancelled",
+        "recovery_checkpoint_created",
+        "recovery_interrupted",
+        "recovery_resumed",
+        "owner_accepted"
+      ]
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{1,64}/[a-zA-Z0-9_.-]{1,100}$"
+    },
+    "task_type": {
+      "type": "string",
+      "enum": [
+        "feature",
+        "bug_fix",
+        "refactoring",
+        "maintenance",
+        "research",
+        "documentation",
+        "test"
+      ]
+    },
+    "complexity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "risk": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "lead",
+        "implementer",
+        "reviewer",
+        "tester",
+        "researcher"
+      ]
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "interactive",
+        "automated"
+      ]
+    },
+    "effort": {
+      "type": "string",
+      "enum": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    "failure_reason": {
+      "type": "string",
+      "enum": [
+        "tests",
+        "ci",
+        "review",
+        "conflict",
+        "policy",
+        "unavailable",
+        "cancelled",
+        "timeout",
+        "other"
+      ]
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "pre-dispatch",
+        "pre-pr",
+        "post-pr",
+        "pre-review",
+        "pre-merge",
+        "post-merge"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "enum": [
+        "Scope clarification?",
+        "Approve merge?",
+        "Open follow-up PR?",
+        "Accept delivery?",
+        "Choose implementation?",
+        "Resume work?",
+        "Review blocker?",
+        "Confirm version?",
+        "Authorize operation?"
+      ]
+    },
+    "criterion": {
+      "type": "string",
+      "enum": [
+        "delivery",
+        "reconciliation",
+        "acceptance"
+      ]
+    },
+    "issue": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "pr": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "head": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "base": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "merge": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "policy": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "evidence": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "enum": [
+              "assignment_assigned",
+              "assignment_started",
+              "assignment_completed",
+              "assignment_failed",
+              "assignment_interrupted",
+              "assignment_revised",
+              "implementation_started",
+              "implementation_completed",
+              "implementation_failed",
+              "review_requested",
+              "review_started",
+              "review_approved",
+              "review_changes_requested",
+              "review_completed",
+              "rework_requested",
+              "rework_started",
+              "rework_completed"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "assignment_id",
+          "agent_id",
+          "role"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "enum": [
+              "decision_required",
+              "decision_resolved",
+              "decision_cancelled"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "decision_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "enum": [
+              "decision_required"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "summary"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "enum": [
+              "pr_opened",
+              "pr_updated",
+              "pr_ready",
+              "pr_merged",
+              "pr_closed"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "pr",
+          "head"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "enum": [
+              "pr_merged"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "merge"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "enum": [
+              "verification_started",
+              "verification_passed",
+              "verification_failed",
+              "verification_unknown"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "stage"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "enum": [
+              "task_completed",
+              "verification_passed",
+              "owner_accepted"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "evidence"
+        ]
+      }
+    }
+  ]
+}

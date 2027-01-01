@@ -26,7 +26,7 @@ cat "$demo/AGENTS.md"
 Expected output from the health check:
 
 ```text
-Installed 0.3.0 | local CLI 0.3.0 | profiles: research, rust
+Installed 0.4.0 | local CLI 0.4.0 | profiles: research, rust
 Workflow matches this checkout.
 ```
 
@@ -149,3 +149,11 @@ See [development notes](CONTRIBUTING.md) and [change history](CHANGELOG.md).
 ## License
 
 No license has been selected for this repository.
+
+## Local evidence
+
+See [lifecycle events](docs/events.md) for private session reporting, opt-out
+and synthetic replay examples.
+
+[Staged verification](docs/verification.md) explains the six read-only
+delivery gates, evidence files, policy and JSON results.

@@ -1,0 +1,12 @@
+{
+  "delivered": ["delivery", "retry"],
+  "failed_attempts": ["retry/a1", "retry/a2"],
+  "unverified": ["gap", "stale"],
+  "parallel_agents": ["dev", "peer"],
+  "resumed": ["parallel"],
+  "day_one_pending": ["one", "three", "two"],
+  "pending": ["three"],
+  "alerts_online": 3,
+  "alerts_cold_start": 1,
+  "invalid": 3
+}

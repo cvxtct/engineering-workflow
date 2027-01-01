@@ -202,3 +202,36 @@ retrying. Keep local handoffs under `.ew-handoffs/<project>/<issue>.md` using
 handoff. Preserve worktrees and report any unconfirmed actions,
 unchecked changes and decisions needed. On resume revalidate the live state
 and current permissions before continuing.
+
+## Report lifecycle changes
+
+Follow docs/events.md and contracts/event.json. Unless EW_EVENTS=0, use
+`./ew event emit EVENT JSON` on semantic transitions, including failures,
+rework, interruptions and resume. Share stable project, task and attempt IDs,
+EW_SESSION_ID and distinct assignment and agent IDs with workers. Record
+estimates and known effort at assignment, revisions separately. Workers
+report implementation and reviewers their own verdict. Lead reports task
+state and only reports external facts after checking them. Keep identifiers
+in local handoffs. Surface publication failures and continue authorized work.
+
+When asking a human for a decision, keep the question in this thread and
+run `./ew decision request` per docs/events.md with a safe category and
+checkpointed ID. Run `resolve` only on an answer or `cancel` on withdrawal,
+using the original session and IDs. Never alert on routine updates, agent
+waits or unblocked fixes. Keep questions open through unrelated work and
+turn boundaries. Opt-out or failure changes no approval requirement.
+
+## Verify every stage
+
+Use docs/verification.md. Run the workflow checkout's
+`./ew verify --stage STAGE --project PATH --issue N --json` with the
+applicable trusted policy, evidence, override and --solo setting. Include
+--pr on PR stages. Pass EW_TASK_ID and EW_ATTEMPT_ID through to workers.
+Lead checks pre-dispatch before claiming. Worker checks pre-pr on the linked
+worktree before publication, then post-pr. Lead checks pre-review before
+sending the exact revisions to the reviewer, pre-merge before handoff or
+merge, and post-merge after reconciliation and tagging. Keep proof outside
+the proposed changes. Record the six required PR headings in the PR body.
+Recheck mutable facts immediately before acting. Hold the affected action
+on failed or unknown checks even with events disabled. Remediation, owner
+consent and merge authorization remain separate.

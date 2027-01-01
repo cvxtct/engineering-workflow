@@ -1,0 +1,95 @@
+{
+  "binding": {
+    "base": "4fe97670747e51bbc2c4a79724b72d346f31f53a",
+    "head": "aa5326400b30b9cc230b87c97ca5f72d5e706a87",
+    "issue": 8,
+    "policy": "f973e5da06f58025efb48c172f61217f256dca27f42780a4912713e76f0a6545",
+    "pr": 42,
+    "project": "demo/app",
+    "schema_version": "1.0",
+    "stage": "pre-merge",
+    "state": "473a93531ac14001fc806248db0a23cf3fd3c6384a76f789ce8a698788661bba"
+  },
+  "observed_at": "2027-01-01T13:37:07.244169Z",
+  "checks": {
+    "implementation": {
+      "role": "implementer",
+      "actor": "dev",
+      "verdict": "pass",
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "clean_scope": {
+      "role": "implementer",
+      "actor": "dev",
+      "verdict": "pass",
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "review": {
+      "role": "reviewer",
+      "actor": "peer",
+      "verdict": "pass",
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "tests": {
+      "role": "tester",
+      "actor": "tester",
+      "verdict": "pass",
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "override": {
+      "role": "owner",
+      "actor": "owner",
+      "verdict": "pass",
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "scope_and_capacity": {
+      "role": "lead",
+      "actor": "lead",
+      "verdict": "pass",
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "version_sources": {
+      "role": "lead",
+      "actor": "lead",
+      "verdict": "pass",
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "bump": {
+      "role": "lead",
+      "actor": "lead",
+      "verdict": "pass",
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "level": "minor"
+    },
+    "criteria": {
+      "role": "lead",
+      "actor": "lead",
+      "verdict": "pass",
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "merge_policy": {
+      "role": "lead",
+      "actor": "lead",
+      "verdict": "pass",
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "approval_base": {
+      "role": "lead",
+      "actor": "lead",
+      "verdict": "pass",
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "roadmap": {
+      "role": "lead",
+      "actor": "lead",
+      "verdict": "pass",
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "reconciliation": {
+      "role": "lead",
+      "actor": "lead",
+      "verdict": "pass",
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    }
+  }
+}

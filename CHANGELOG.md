@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- Publish private lifecycle and decision events and verify delivery evidence at six stages.
+
 ## 0.3.0
 
 - Have agents choose a SemVer bump and update the changelog in every PR.
