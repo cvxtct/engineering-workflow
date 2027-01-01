@@ -11,6 +11,11 @@ import subprocess
 import ew_events
 import ew_github
 
+DEVELOPER_SKILLS = {"ponytail:ponytail", "mattpocock-skills:pr"}
+REVIEW_SKILLS = {"mattpocock-skills:code-review", "ponytail:ponytail-review"}
+CONDITIONAL_SKILLS = {"mattpocock-skills:" + name for name in
+                      ("grilling", "domain-modeling", "codebase-design", "research", "diagnosing-bugs")}
+CATALOG = DEVELOPER_SKILLS | REVIEW_SKILLS | CONDITIONAL_SKILLS | {"ponytail:ponytail-audit", "mattpocock-skills:tdd"}
 STAGES = ("pre-dispatch", "pre-pr", "post-pr", "pre-review", "pre-merge", "post-merge")
 ERRORS = (ValueError, KeyError, TypeError, IndexError, AttributeError, OSError,
           subprocess.SubprocessError, OverflowError, RecursionError)
@@ -166,7 +171,15 @@ class Verification:
         self.check(key, valid, "Obtain fresh " + role + " evidence for this revision", source)
         return item.get("actor") if valid else None
 
-    def observe(self):
+    def skills(self, key, required):
+        """Check skill IDs inside an existing role-bound attestation."""
+        supplied = self.proof.get(key, {}).get("skills")
+        known = isinstance(supplied, list) and all(isinstance(s, str) for s in supplied)
+        missing = sorted(required.difference(supplied if known else []))
+        self.check(key + "_skills", not missing if known else None,
+                   "Provide evidence for " + ", ".join(missing), "attestation")
+
+    def observe(self, enhanced_at):
         a, r = self.args, self.report
         stage, path = a.stage, a.project
         config = policy(a)
@@ -274,6 +287,8 @@ class Verification:
             existing = any(v["source"].get("state") == "OPEN" for v in nodes(issue["timelineItems"]))
             self.check("existing_work", not existing, "Check linked PRs", "github")
             self.attest("scope_and_capacity", "lead")
+            if enhanced_at(path, r["base"]):
+                self.skills("scope_and_capacity", CATALOG)
         if stage in ("pre-pr", "pre-merge"):
             if stage == "pre-pr":
                 isolated = (r["base"] != r["head"] and bool(branch) and branch != target and
@@ -290,8 +305,24 @@ class Verification:
         if stage in ("pre-review", "pre-merge"):
             implementer = self.attest("implementation", "implementer")
             self.attest("criteria", "lead")
+            enhanced = enhanced_at(path, r["base"])
+            if enhanced:
+                mode = self.proof.get("implementation", {}).get("ponytail_mode")
+                self.check("ponytail_mode", mode == "full" if mode is not None else None,
+                           "Confirm Ponytail Full in implementation evidence", "attestation")
+                criteria = self.proof.get("criteria", {})
+                extra = criteria.get("skills")
+                if isinstance(extra, list) and all(isinstance(s, str) and s in CONDITIONAL_SKILLS for s in extra):
+                    developer = DEVELOPER_SKILLS.union(extra)
+                    if criteria.get("no_behavior_change") is not True:
+                        developer.add("mattpocock-skills:tdd")
+                    self.skills("implementation", developer)
+                else:
+                    self.check("implementation_skills", None, "List applicable skills in criteria", "attestation")
             if stage == "pre-merge":
                 reviewer = self.attest("review", "reviewer")
+                if enhanced:
+                    self.skills("review", REVIEW_SKILLS)
                 self.check("independent", reviewer.lower() != implementer.lower() if reviewer and implementer else None,
                            "Obtain a separate reviewer", "attestation")
                 classic = ref["branchProtectionRule"] or {}
@@ -403,11 +434,11 @@ class Verification:
                    else True if green else None, "Refresh required checks on the exact head", "github")
 
 
-def run(args):
+def run(args, enhanced_at):
     gate = Verification(args)
     report = gate.report
     try:
-        gate.observe()
+        gate.observe(enhanced_at)
     except ERRORS:
         gate.check("inputs", None, "Check selection, policy, evidence format, local commits and GitHub access",
                    "git+github+attestation")

@@ -60,6 +60,39 @@ permission to act. Re-run immediately before action and use pinned revisions.
 | pre-merge | Repeat PR, version, tests and implementation checks. Reviewer review, lead merge_policy covering launch restrictions, and lead approval_base confirming required human reviews cover the current base. Require clean merge state, resolved threads, green required checks and independent GitHub user approvals at the head. |
 | post-merge | Confirm merged state, timestamp, merge SHA, reviewed version, issue state, claim removal and exact remote lightweight tag. Lead reconciliation covers final criteria and tracker evidence, plus roadmap for a parent. |
 
+## Enhanced skills
+
+For pre-dispatch, pre-review and pre-merge, EW reads the managed selection
+from AGENTS.md at the verified default branch SHA. Keep that Git object
+available locally. A PR removing the profile still needs enhanced evidence.
+Standard and unmanaged projects need no extra skill fields.
+
+Extend the existing role attestations in `checks`. Each `skills` field is
+an array of full IDs from [the profile](../profiles/enhanced.md).
+
+| Stage | Required fields |
+| --- | --- |
+| pre-dispatch | Lead `scope_and_capacity.skills` lists all skills in the profile after checking availability in the live session. |
+| pre-review and pre-merge | Lead `criteria.skills` lists applicable additional developer skills for clarification, domain decisions, design, research and diagnosis. Supply `[]` when none apply. |
+| pre-review and pre-merge | Implementer `implementation.ponytail_mode` is `"full"`. Include `ponytail:ponytail`, `mattpocock-skills:pr`, `mattpocock-skills:tdd` and the lead's additional skills in `implementation.skills`. Only omit TDD if the lead records `criteria.no_behavior_change` as true and documents why. |
+| pre-merge | Independent reviewer `review.skills` includes `mattpocock-skills:code-review` and `ponytail:ponytail-review`. |
+
+For example, a bug fix requiring diagnosis could add these fields to the
+existing implementation attestation, retaining actor, role, digest and verdict.
+
+```json
+{
+  "ponytail_mode": "full",
+  "skills": ["ponytail:ponytail", "mattpocock-skills:pr",
+             "mattpocock-skills:tdd", "mattpocock-skills:diagnosing-bugs"]
+}
+```
+
+Include the catalog observation, test failure and passing result, relevant
+decisions or review findings in the corresponding retained artifacts.
+EW checks the declarations, roles and revision binding. Only the trusted
+issuer can assess whether the skills were actually applied.
+
 ## Policy
 
 Mandatory workflow and live protections take precedence. Pass a trusted

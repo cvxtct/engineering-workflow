@@ -1,15 +1,25 @@
-<!-- engineering-workflow: v0.5.0 profiles=python sha256=b5bd8ad679418233281dedfe82aa2707dc5d8c94cc15a3ef70013b4b8df3dfe7 -->
+<!-- engineering-workflow: v0.6.0 profiles=python sha256=d5771bb7e097bf5427e491145fc4a612fa8b94e43814d71766b6b216744eec6e -->
 ## Engineering workflow
 
 Respect project-specific instructions outside this block. Start by checking
 the working tree and relevant decisions. Preserve unrelated edits. For issue
 work, read the current request, comments, parent and live blockers. Use closed
-roadmaps as history. Ask about consequential ambiguity in one round.
+roadmaps as history. Read the project glossary and relevant architecture
+decisions when present. Verify plans and generated indexes against source
+and tests. Reuse earlier decisions and resolve routine choices independently.
+For consequential ambiguity, recommend answers in one round. For costly
+design choices, compare alternatives and agree on boundaries before coding.
 
 - State the observable outcome, constraints and how to verify it. Use the
   smallest change that satisfies the request. Default to solo execution.
   Delegate only with explicit permission and distinct ownership. Independent
   tests and review should start from the original requirements.
+- Prefer existing code and standard libraries. Check callers and preserve
+  precision and data integrity. Edit source templates and regenerate outputs.
+  Keep function documentation and concrete examples current.
+- Use synthetic fixtures and isolated temporary state for routine checks.
+  Keep credentials and private data out of logs, fixtures and public reports.
+  Verify user-facing changes in the affected interface, including empty states.
 - For a behavior change, demonstrate a failure through a public interface
   where feasible. Implement one behavior at a time, then refactor. Use the
   project's documented baseline and checks for affected failure modes.

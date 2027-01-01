@@ -183,9 +183,14 @@ permissions as you, so manual merging relies on them following instructions.
 
 Without `--solo`, all three policies require a fresh human GitHub approval.
 The reviewer agent reports findings and never submits a GitHub approval.
-Your chat authorization is separate from GitHub review. Financial logic, migrations,
+Your chat authorization is separate from GitHub review. High-impact business logic, migrations,
 infrastructure, authentication and security-sensitive changes always go to
 you for manual merge under the session instructions.
+
+Keep project-specific prohibitions, verification requirements and additional
+manual merge rules in `AGENTS.md` outside the managed block. The lead passes
+them to developers and reviewers and checks compliance before handoff or
+merge. Commit these rules so fresh checkouts and future sessions see them.
 
 | Policy | Who merges? |
 | --- | --- |
@@ -196,7 +201,7 @@ you for manual merge under the session instructions.
 For example, `ew session storefront=supervised api` makes Storefront supervised
 and reserves API merges for you. Manual still permits pushes and PR creation.
 A new head or changed base requires fresh review and any required approval.
-Repository protections still apply. Deployments and live trading are outside
+Repository protections still apply. Deployments and live transactions are outside
 the session.
 
 ## Inspect, steer and wrap up

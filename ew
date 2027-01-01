@@ -20,7 +20,7 @@ import ew_verify
 
 ROOT = Path(__file__).resolve().parent
 POLICIES = ("manual", "supervised", "autonomous")
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 PROFILES = sorted(p.stem for p in (ROOT / "profiles").glob("*.md"))
 START = "<!-- engineering-workflow:"
 END = "<!-- /engineering-workflow -->"
@@ -62,6 +62,16 @@ def inspect_block(text):
     return start, end + len(END), version, profiles
 
 
+def enhanced_at(path, base):
+    """Use the verified base even when a PR removes AGENTS.md."""
+    if not ew_verify.git(path, "ls-tree", base, "--", "AGENTS.md"):
+        return False
+    text = ew_verify.git(path, "show", base + ":AGENTS.md")
+    if START not in text and END not in text:
+        return False
+    return "enhanced" in inspect_block(text)[3]
+
+
 def write_file(path, original, content):
     """Stage next to the destination and refuse a detected concurrent edit."""
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
@@ -94,22 +104,25 @@ def run(args):
     if args.command == "init":
         if START in old or END in old:
             raise ValueError("Workflow marker found. Use ew doctor or ew upgrade.")
-        profiles = sorted(set(args.profile))
+        profiles = []
         prefix = old + (newline if old.endswith("\n") else newline * 2) if old else ""
-        new = prefix + render(profiles, newline) + newline
+        suffix = newline
     else:
         start, end, version, profiles = inspect_block(old)
         print(f"Installed {version} | local CLI {VERSION} | profiles: {', '.join(profiles) or 'core only'}")
         if tuple(map(int, version.split("."))) > tuple(map(int, VERSION.split("."))):
             raise ValueError("Installed workflow is newer. Update this checkout first.")
-        if args.command == "upgrade" and args.profile:
-            profiles = sorted(set(args.profile))
-        new = old[:start] + render(profiles, newline) + old[end:]
+        prefix, suffix = old[:start], old[end:]
+    enhanced = "enhanced" in profiles if args.skills is None else args.skills == "enhanced"
+    selected = set(args.profile or profiles) - {"enhanced"}
+    if enhanced:
+        selected.add("enhanced")
+    new = prefix + render(sorted(selected), newline) + suffix
     if old == new:
         print("Workflow matches this checkout.")
         return 0
     if args.command == "doctor":
-        print("Workflow differs. Review ew upgrade --dry-run.")
+        print("Workflow differs. Review ew upgrade --dry-run" + (f" --skills {args.skills}" if args.skills else ""))
         return 1
     if args.dry_run:
         diff = difflib.unified_diff(old.splitlines(), new.splitlines(), "a/AGENTS.md", "b/AGENTS.md", lineterm="")
@@ -253,8 +266,11 @@ def main():
     ]:
         command = commands.add_parser(name, help=help_text)
         command.add_argument("--path", type=Path, default=Path.cwd(), help="Target project root (default: current directory)")
+        command.add_argument("--skills", choices=("standard", "enhanced"),
+                             help="Skill requirements (default: standard on init, otherwise preserve selection)")
+        command.set_defaults(profile=[])
         if name != "doctor":
-            command.add_argument("--profile", choices=PROFILES, action="append", default=[],
+            command.add_argument("--profile", choices=[p for p in PROFILES if p != "enhanced"], action="append", default=[],
                                  help="Repeat to select profiles. On upgrade this replaces the selection.")
             command.add_argument("--dry-run", action="store_true", help="Print a diff without writing")
     ew_events.commands(commands)
@@ -282,7 +298,7 @@ def main():
     try:
         args = parser.parse_args()
         if args.command == "verify":
-            return ew_verify.run(args)
+            return ew_verify.run(args, enhanced_at)
         if args.command in ("event", "decision"):
             return ew_events.run(args)
         if args.command == "protect":

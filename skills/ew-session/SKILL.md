@@ -21,7 +21,7 @@ developers and one shared independent reviewer. No nested delegation.
   non-manual policies and never change branch rules or approve a PR.
 - Default to manual, three developer slots, two outstanding PRs per
   repository and no deadline. Honor stricter user and repository rules.
-  No deployment, production operations, live trades, secret changes, branch
+  No deployment, production operations, live transactions, secret changes, branch
   protection overrides, destructive cleanup or unrelated tracker changes.
   A review-only or planning request grants no write permission.
 - Record the start time and compute the deadline if minutes are given.
@@ -35,6 +35,26 @@ developers and one shared independent reviewer. No nested delegation.
   is uncertain, block that project and continue the others.
 - Show a short plan with repository, issue, policy, budget and blockers.
   If delegation is unavailable, report it and stop before implementation.
+- Before dispatch and on resume, read the project's AGENTS.md in the
+  original checkout and on the verified base. Pass prohibited operations,
+  required checks and manual merge rules to each developer and reviewer.
+  Keep stricter safeguards even if absent from the worktree. Resolve
+  conflicts with the user before proceeding.
+
+## Enhanced skills
+
+Check each project's managed profile at the verified default branch before
+dispatch and on resume. For enhanced projects follow `profiles/enhanced.md`
+from this workflow checkout. Compare every listed skill with the active
+session catalog. Report missing names and hold that project if availability
+is unknown or incomplete. Never install plugins or downgrade automatically.
+
+Include the applicable skill IDs and required evidence in each assignment.
+Developers use Ponytail Full and the specified Matt Pocock skills. Require
+both review skills from the independent reviewer. Each agent must confirm
+access in its own context before acting. Stop on missing access. Inspect the
+actual work and retain evidence per docs/verification.md under Enhanced skills.
+Recheck applicability when scope changes and on every revision.
 
 ## Safety checks
 
@@ -50,11 +70,12 @@ developers and one shared independent reviewer. No nested delegation.
   workflow or permission changes, exposed secrets or an unexpected side effect.
   Keep pending changes local. Report the risk without displaying secrets.
 - Require a regression test for fixes. Exercise failure paths and concurrency
-  for shared state. For migrations verify recovery on disposable data. For
-  trading, accounting, orders or risk controls use offline simulation and
-  accounting invariants. Require **manual merge** for all such financial
-  changes, migrations, infrastructure, authentication and security-sensitive
-  changes, regardless of launch policy. Never apply infrastructure plans.
+  for shared state. For migrations verify recovery on disposable data.
+  Simulate high-impact business logic offline and check domain invariants.
+  Require **manual merge** for changes to that logic, migrations,
+  infrastructure, authentication and security-sensitive changes, plus any
+  project-defined cases, regardless of launch policy. Never apply
+  infrastructure plans.
 - Include detection, rollback and data recovery in the PR. If a change
   escapes, pause related work and identify the affected revision, impact and
   last good state. Propose a revert PR. Do not rewrite history, restore data
@@ -134,7 +155,9 @@ Reconcile previously merged or abandoned session work on resume.
   original writer. Rerun checks and review fixes. After three unsuccessful
   corrections of the same symptom pause and report evidence. Invalidate
   review and human approval if the head or reviewed base changes.
-- Inspect the final diff yourself. Show the user the PR link, issue, reviewed
+- Before handoff or merge, verify the project's required checks and apply
+  its merge restrictions. Hold on missing evidence.
+  Inspect the final diff yourself. Show the user the PR link, issue, reviewed
   SHA, behavior change, tests, CI, findings, gaps and risk. Honor any request
   to hold for human review immediately, even under autonomous policy.
 - In a single-account session (`solo: true`), verify the independent review,

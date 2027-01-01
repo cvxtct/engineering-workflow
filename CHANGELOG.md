@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+
+- Add optional enhanced skill requirements to installation, session dispatch
+  and verification. Expand shared guidance on design choices, documentation,
+  safe fixtures and user-facing checks.
+- Carry project-specific safeguards from AGENTS.md through assignment,
+  review and merge while keeping shared session rules domain-neutral.
+
 ## 0.5.0
 
 - Correlate lifecycle, decision and verification events with the emitting Codex thread when known.
