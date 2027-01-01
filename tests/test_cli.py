@@ -33,6 +33,19 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(result.returncode, code, result.stderr + result.stdout)
         return result.stdout + result.stderr
 
+    def test_enhanced_skills_survive_language_changes(self):
+        self.invoke("init", "--profile", "rust", "--skills", "enhanced")
+        self.invoke("upgrade", "--profile", "python")
+        self.invoke("doctor", "--skills", "enhanced")
+        for skill in ("ponytail:ponytail-review", "mattpocock-skills:tdd", "mattpocock-skills:code-review"):
+            self.assertIn(skill, self.file.read_text())
+        self.invoke("upgrade", "--skills", "standard")
+        self.invoke("doctor", "--skills", "enhanced", code=1)
+        self.assertIn("### Python", self.file.read_text())
+        self.assertNotIn("ponytail:", self.file.read_text())
+        self.invoke("upgrade", "--skills", "enhanced")
+        self.invoke("doctor")
+
     def test_preview_and_new_project(self):
         preview = self.invoke("init", "--dry-run", "--profile", "rust")
         self.assertIn("### Rust", preview)

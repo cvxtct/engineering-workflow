@@ -26,7 +26,7 @@ cat "$demo/AGENTS.md"
 Expected output from the health check:
 
 ```text
-Installed 0.5.0 | local CLI 0.5.0 | profiles: research, rust
+Installed 0.6.0 | local CLI 0.6.0 | profiles: research, rust
 Workflow matches this checkout.
 ```
 
@@ -123,6 +123,30 @@ review and handoffs. Combine any of the following optional profiles.
 | [python](profiles/python.md) | Environments, testing, cleanup and cancellation |
 | [terraform](profiles/terraform.md) | Plan review, sensitive state and approval boundaries |
 | [research](profiles/research.md) | Holdouts, leakage, uncertainty and reproducibility |
+
+### Skill requirements
+
+Standard is the default and needs no plugins. Select the [enhanced
+profile](profiles/enhanced.md) separately from language profiles to require
+Matt Pocock skills and Ponytail Full. Enable both plugins in the agent host
+first. EW never installs plugins or changes global settings.
+
+```sh
+# New project
+./ew init --path ../app --profile python --skills enhanced
+
+# Existing installation
+./ew upgrade --path ../app --skills enhanced --dry-run
+./ew upgrade --path ../app --skills enhanced
+./ew doctor --path ../app --skills enhanced
+```
+
+Review and commit the managed block. Reconcile any duplicate local skill
+instructions outside it yourself. Upgrades preserve the skill selection
+even when replacing language profiles. Use `--skills standard` to opt out.
+Doctor checks installed text against the expected profile. The session lead
+checks live availability and supplies [verification evidence](docs/verification.md#enhanced-skills)
+once the selection is on the default branch.
 
 For GitHub issue work, provide the repository's `in-progress` label. The
 [issue lifecycle](docs/orchestration.md#github-issue-lifecycle) uses that label

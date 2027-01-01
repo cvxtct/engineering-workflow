@@ -29,6 +29,7 @@ class Gates(unittest.TestCase):
             return subprocess.check_output(["git", "-C", path, "-c", "user.name=Demo",
                                             "-c", "user.email=demo@example.org", *args],
                                            text=True, env=self.env).strip()
+        self.git = git
         git(self.root, "init", "-q", "-b", "main", "repo")
         git(repo, "remote", "add", "origin", "https://github.com/demo/app.git")
         (repo / "VERSION").write_text("1.0.0")
@@ -115,6 +116,63 @@ else:
     def merged(self):
         self.issue["state"] = "CLOSED"
         self.pr.update(state="MERGED", mergedAt="2026-01-02T00:00:00Z", mergeCommit=dict(oid=self.pr["headRefOid"]))
+
+    def enhanced_base(self):
+        repo = self.root / "repo"
+        subprocess.run([ROOT / "ew", "init", "--skills", "enhanced"], cwd=repo,
+                       check=True, capture_output=True)
+        self.git(repo, "add", "AGENTS.md")
+        self.git(repo, "commit", "-qm", "require enhanced skills")
+        base = self.git(repo, "rev-parse", "HEAD")
+        self.repo["defaultBranchRef"]["target"]["oid"] = self.pr["baseRefOid"] = base
+
+    def test_dispatch_requires_active_skills(self):
+        self.enhanced_base()
+        doc = self.prepare("pre-dispatch")
+        self.verify("pre-dispatch", 2)
+        catalog = ["ponytail:ponytail", "ponytail:ponytail-review", "ponytail:ponytail-audit"]
+        catalog += ["mattpocock-skills:" + name for name in
+                    ("tdd", "pr", "code-review", "research", "codebase-design",
+                     "domain-modeling", "grilling", "diagnosing-bugs")]
+        doc["checks"]["scope_and_capacity"]["skills"] = catalog[:-1]
+        self.proof.write_text(json.dumps(doc))
+        report = self.verify("pre-dispatch", 1)
+        self.assertIn("diagnosing-bugs", json.dumps(report["checks"]))
+        doc["checks"]["scope_and_capacity"]["skills"] = catalog
+        self.proof.write_text(json.dumps(doc))
+        self.verify("pre-dispatch", 0)
+
+    def test_base_requires_role_specific_skill_evidence(self):
+        self.enhanced_base()
+        for stage in ("pre-review", "pre-merge"):
+            doc = self.prepare(stage)
+            checks = doc["checks"]
+            checks["criteria"]["skills"] = ["mattpocock-skills:research"]
+            used = ["ponytail:ponytail", "mattpocock-skills:pr"]
+            checks["implementation"]["skills"] = used
+            checks["review"]["skills"] = ["mattpocock-skills:code-review"]
+            self.proof.write_text(json.dumps(doc))
+            self.verify(stage, 1)
+            used.extend(["mattpocock-skills:tdd", "mattpocock-skills:research"])
+            self.proof.write_text(json.dumps(doc))
+            if stage == "pre-merge":
+                self.verify(stage, 1)
+                checks["review"]["skills"].append("ponytail:ponytail-review")
+                self.proof.write_text(json.dumps(doc))
+            self.verify(stage, 2)
+            checks["implementation"]["ponytail_mode"] = "full"
+            self.proof.write_text(json.dumps(doc))
+            self.verify(stage, 0)
+            used.remove("mattpocock-skills:tdd")
+            self.proof.write_text(json.dumps(doc))
+            self.verify(stage, 1)
+            checks["criteria"]["no_behavior_change"] = True
+            self.proof.write_text(json.dumps(doc))
+            self.verify(stage, 0)
+            checks["implementation"]["skills"].remove("mattpocock-skills:research")
+            self.proof.write_text(json.dumps(doc))
+            self.verify(stage, 1)
+            self.proof.unlink()
 
     def test_all_stages(self):
         for stage in ew_verify.STAGES:

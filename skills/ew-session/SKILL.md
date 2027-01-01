@@ -36,6 +36,21 @@ developers and one shared independent reviewer. No nested delegation.
 - Show a short plan with repository, issue, policy, budget and blockers.
   If delegation is unavailable, report it and stop before implementation.
 
+## Enhanced skills
+
+Check each project's managed profile at the verified default branch before
+dispatch and on resume. For enhanced projects follow `profiles/enhanced.md`
+from this workflow checkout. Compare every listed skill with the active
+session catalog. Report missing names and hold that project if availability
+is unknown or incomplete. Never install plugins or downgrade automatically.
+
+Include the applicable skill IDs and required evidence in each assignment.
+Developers use Ponytail Full and the specified Matt Pocock skills. Require
+both review skills from the independent reviewer. Each agent must confirm
+access in its own context before acting. Stop on missing access. Inspect the
+actual work and retain evidence per docs/verification.md under Enhanced skills.
+Recheck applicability when scope changes and on every revision.
+
 ## Safety checks
 
 - Before dispatch and before each remote write, run the workflow checkout's
