@@ -63,3 +63,30 @@ owner_accepted tied to the artifact digest and verify the agreed criteria
 against the owner's acceptance record. Task completion, a turn ending and
 events alone never prove success. Fixtures model already checked evidence
 for one PR policy and deliberately include gaps, stale proof and bad records.
+
+## Human decisions
+
+Ask in the originating session. Use one of the short question categories
+in the schema. Never include a transcript or reply. For example, with
+EW_SESSION_ID saved from launch, keep the same arguments across restarts.
+
+```sh
+set -- --project demo/app --session-id "$EW_SESSION_ID" --decision-id d1 --task-id t1 --attempt-id a1 --issue 7 --pr 42
+ew decision request "$@" --summary 'Open follow-up PR?'
+ew decision resolve "$@"
+# Alternatively withdraw an unanswered request
+ew decision cancel "$@"
+```
+
+Project, original session and decision ID are required. Include assignment ID
+with --assignment-id where relevant. Standalone questions use the decision ID
+as task and attempt defaults. Automated leads add --mode automated on all
+calls or emit equivalent records directly. Generate a unique decision ID once
+and checkpoint it before asking. Key by project, originating session, task,
+attempt and decision ID. Keep assignment and issue/PR references consistent.
+Ignore unknown terminals, flag conflicting metadata, keep the first matching
+terminal forever and flag contradictory outcomes. Never reopen on retries.
+Persist seen keys and offsets. Replay through EOF before notifying on cold
+start, then notify once per new pending key. Neither a turn ending, unrelated
+work nor dismissing an alert settles anything. Answers and authorization must
+come through the original session or separately authorized controller.

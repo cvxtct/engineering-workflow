@@ -109,3 +109,21 @@ class Events(unittest.TestCase):
                               parallel_agents=sorted(agents), resumed=resumed, invalid=invalid,
                               day_one_pending=expected["day_one_pending"], pending=sorted(k[-1] for k in pending),
                               alerts_online=alerts, alerts_cold_start=len(pending)), expected)
+
+    def test_decisions(self):
+        args = ["--project", "demo/app", "--session-id", "s1", "--decision-id", "d1",
+                "--task-id", "t1", "--attempt-id", "a1", "--assignment-id", "w1", "--pr", "42"]
+        request = ["decision", "request", *args, "--summary", "Open follow-up PR?"]
+        self.cli(*request, enabled="0")
+        self.cli(*request[:-1], "verbatim secret", code=2)
+        self.assertFalse(self.folder.exists())
+        self.cli(*request)
+        self.cli("decision", "resolve", *args)
+        self.cli("decision", "cancel", *args, "--decision-id", "d2")
+        rows = [json.loads(line) for path in self.folder.iterdir() for line in path.read_text().splitlines()]
+        self.assertEqual([r["event"] for r in rows], ["decision_required", "decision_resolved", "decision_cancelled"])
+        self.assertEqual([r["decision_id"] for r in rows], ["d1", "d1", "d2"])
+        self.assertNotIn("summary", rows[1])
+        self.assertNotIn("secret", str(rows))
+        self.folder.chmod(0o755)
+        self.assertIn("session", self.cli(*request, code=1))

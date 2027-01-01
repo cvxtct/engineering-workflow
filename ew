@@ -278,7 +278,7 @@ def main():
     preview.add_argument("--dry-run", action="store_true", help="Print the Codex command without starting it")
     try:
         args = parser.parse_args()
-        if args.command == "event":
+        if args.command in ("event", "decision"):
             return ew_events.run(args)
         if args.command == "protect":
             return ew_github.protect(args)

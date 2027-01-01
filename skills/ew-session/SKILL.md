@@ -213,3 +213,10 @@ estimates and known effort at assignment, revisions separately. Workers
 report implementation and reviewers their own verdict. Lead reports task
 state and only reports external facts after checking them. Keep identifiers
 in local handoffs. Surface publication failures and continue authorized work.
+
+When asking a human for a decision, keep the question in this thread and
+run `./ew decision request` per docs/events.md with a safe category and
+checkpointed ID. Run `resolve` only on an answer or `cancel` on withdrawal,
+using the original session and IDs. Never alert on routine updates, agent
+waits or unblocked fixes. Keep questions open through unrelated work and
+turn boundaries. Opt-out or failure changes no approval requirement.

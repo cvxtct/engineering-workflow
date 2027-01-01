@@ -112,7 +112,28 @@ def commands(parsers):
     command.add_argument("metadata", help="JSON object of contract fields")
 
 
+    actions = parsers.add_parser("decision", help="Report a human decision").add_subparsers(required=True)
+    for action, state in (("request", "required"), ("resolve", "resolved"), ("cancel", "cancelled")):
+        decision = actions.add_parser(action, allow_abbrev=False)
+        decision.set_defaults(event="decision_" + state)
+        for key in ("project", "decision-id", "session-id"):
+            decision.add_argument("--" + key, required=True)
+        for key in ("task-id", "attempt-id", "assignment-id"):
+            decision.add_argument("--" + key)
+        for key in ("issue", "pr"):
+            decision.add_argument("--" + key, type=int)
+        decision.add_argument("--mode", default="interactive")
+        if action == "request":
+            decision.add_argument("--summary", required=True)
+
+
 def run(args):
+    if args.command == "decision":
+        fields = {k: v for k, v in vars(args).items() if k != "command" and v is not None}
+        fields.setdefault("task_id", fields["decision_id"])
+        fields.setdefault("attempt_id", fields["decision_id"])
+        return publish(producer="lead", **fields)
+
     try:
         fields = json.loads(args.metadata)
         if not isinstance(fields, dict) or "event" in fields:
