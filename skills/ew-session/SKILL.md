@@ -62,8 +62,8 @@ developers and one shared independent reviewer. No nested delegation.
 
 ## Repeat batches per repository
 
-The lead owns GitHub issue transitions. Read and apply the GitHub issue
-lifecycle in `templates/core.md` from the workflow checkout, including for
+The lead owns GitHub issue transitions and post-merge tags. Apply the PR and
+issue rules in `templates/core.md` from the workflow checkout, including for
 older installations. Run the safety checks above for every tracker write.
 Reconcile previously merged or abandoned session work on resume.
 
@@ -89,13 +89,15 @@ Reconcile previously merged or abandoned session work on resume.
    `.ew-worktrees/<project>/<issue>` in the workflow checkout. Preserve dirty
    checkouts. Never overwrite an existing path or reset a branch.
 4. Require the developer to read the project guidance inside the worktree,
-   reproduce failures, implement and test the smallest change, run the
+   reproduce failures, implement and test the smallest change, choose and
+   apply the SemVer bump and update CHANGELOG.md per the core rules. Pass
+   along any explicit chat override. Require the developer to run the
    documented checks and inspect the diff. Commit only scoped files, push
    the issue branch and open one PR against the verified base. Specify the
    permitted closing or reference-only link in the assignment. Verify it
    after publication. Include criteria, evidence, skipped
    checks, risks and rollback. Verify the published PR and return the URL,
-   exact head SHA and test results. Never merge or close issues as a worker.
+   exact head SHA and test results. Workers never tag, merge or close issues.
 5. On each result honor stops and pauses first. Queue independent review and
    CI, prioritize fixes and release idle agents for review. Use bounded
    waits for active agents and CI. Fill the batch
@@ -155,13 +157,39 @@ Reconcile previously merged or abandoned session work on resume.
   Never merge with a failing check or stale review. Use a head-pinned
   merge (e.g. `gh pr merge --match-head-commit` with the reviewed SHA).
   Never bypass protections. Verify the actual merge before marking work done.
-- Before merge or manual handoff, recheck scope, closing links and required
+- Before merge or manual handoff, verify the version, bump rationale and
+  CHANGELOG.md entry against the latest base and any chat override. After
+  each merge recheck remaining PRs in the batch. Return stale bumps to
+  their authors for correction, fresh CI and review before proceeding.
+  Recheck scope, closing links and required
   issue comments. Never hand off an unsafe closing link as ready.
 - After merge, including a manual merge, verify acceptance criteria and
   tracker state. Verify automatic closure first. Link evidence and explain any
   manual closure. Close only completed,
   authorized issues. Update linked roadmap entries as applicable. Refresh
   dependencies before dispatching follow-up work.
+
+## Tag each merged session PR
+
+On every verified merge (including manual merges and resume), the lead:
+
+1. Verify the repository, PR number, expected base, reviewed head, `MERGED`,
+   `mergedAt` and `mergeCommit.oid` with GitHub. Use that exact resulting SHA
+   even for squash or rebase. Hold on missing or inconsistent evidence.
+2. Build `<version>-<sha12>` per the core rules using files at that SHA
+   (for example, `git show SHA:Cargo.toml` or `git show SHA:pyproject.toml`).
+   Verify the merged version matches the reviewed version and the resulting
+   tag matches the project's image tag when available. Hold on a mismatch or
+   invalid SemVer, including an all-numeric suffix starting with zero.
+3. Check project rules and tag-triggered workflows. Stop for human review if
+   the tag could publish or deploy. Read `refs/tags/<version>-<sha12>` on origin.
+   If present, verify its commit and never replace it. A lookup failure
+   does not establish absence.
+4. If absent, repeat the remote-write safety checks and create only that
+   lightweight tag via `gh api --method POST repos/OWNER/REPO/git/refs -f ref=refs/tags/TAG -f sha=SHA`
+   using the verified values. Re-read the remote target even after an
+   interrupted or failed write. Report the tag and verified SHA or record
+   a pending tag and blocker. Never create a release or bump again after merge.
 
 ## Steer and finish
 

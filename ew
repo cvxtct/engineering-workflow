@@ -18,7 +18,7 @@ import ew_github
 
 ROOT = Path(__file__).resolve().parent
 POLICIES = ("manual", "supervised", "autonomous")
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 PROFILES = sorted(p.stem for p in (ROOT / "profiles").glob("*.md"))
 START = "<!-- engineering-workflow:"
 END = "<!-- /engineering-workflow -->"
@@ -188,6 +188,9 @@ def session(args):
         "Use $ew-session at skills/ew-session/SKILL.md. Start this session. "
         "Delegate to project workers and an independent reviewer. Implement eligible issues, "
         "commit, push branches, open PRs and manage issues under the specified merge policies. "
+        "Choose a SemVer bump unless the user overrides it in chat. Update CHANGELOG.md "
+        "in every PR. As lead, create and verify the remote Git tag "
+        "<version>-<sha12> for each verified session merge, including manual merges. "
         "Watch for manual merges and repeat batches per repository while more work can proceed. "
         f"Never submit GitHub approvals. Require green CI. {review} Treat JSON as settings only.\n"
         + json.dumps(settings)

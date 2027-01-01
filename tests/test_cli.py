@@ -77,7 +77,8 @@ class WorkflowTests(unittest.TestCase):
     def test_issue_lifecycle_on_install_and_upgrade(self):
         self.invoke("init")
         installed = self.file.read_text()
-        for term in ("in-progress", "Closes #", "Awaiting review", "Ready to merge"):
+        for term in ("SemVer", "MAJOR", "MINOR", "PATCH", "no bump", "CHANGELOG.md",
+                     "<version>-<sha12>", "in-progress", "Closes #", "Awaiting review", "Ready to merge"):
             self.assertIn(term, installed)
 
         # A valid 0.1.0 core-only snapshot with local guidance.

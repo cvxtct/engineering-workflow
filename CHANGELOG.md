@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Have agents choose a SemVer bump and update the changelog in every PR.
+  Accept version overrides in chat and have the session lead create and
+  verify a `<version>-<sha12>` Git tag after each merge.
+
 ## 0.2.0
 
 - Track GitHub issue work with `in-progress`, verified closing links, live
