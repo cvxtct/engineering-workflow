@@ -23,6 +23,7 @@ class WorkflowTests(unittest.TestCase):
         shutil.copy(source / "ew", self.cli)
         shutil.copy(source / "ew_github.py", self.root)
         shutil.copy(source / "ew_events.py", self.root)
+        shutil.copy(source / "ew_verify.py", self.root)
         for folder in ("profiles", "templates"):
             shutil.copytree(source / folder, self.root / folder)
 

@@ -220,3 +220,18 @@ checkpointed ID. Run `resolve` only on an answer or `cancel` on withdrawal,
 using the original session and IDs. Never alert on routine updates, agent
 waits or unblocked fixes. Keep questions open through unrelated work and
 turn boundaries. Opt-out or failure changes no approval requirement.
+
+## Verify every stage
+
+Use docs/verification.md. Run the workflow checkout's
+`./ew verify --stage STAGE --project PATH --issue N --json` with the
+applicable trusted policy, evidence, override and --solo setting. Include
+--pr on PR stages. Pass EW_TASK_ID and EW_ATTEMPT_ID through to workers.
+Lead checks pre-dispatch before claiming. Worker checks pre-pr on the linked
+worktree before publication, then post-pr. Lead checks pre-review before
+sending the exact revisions to the reviewer, pre-merge before handoff or
+merge, and post-merge after reconciliation and tagging. Keep proof outside
+the proposed changes. Record the six required PR headings in the PR body.
+Recheck mutable facts immediately before acting. Hold the affected action
+on failed or unknown checks even with events disabled. Remediation, owner
+consent and merge authorization remain separate.

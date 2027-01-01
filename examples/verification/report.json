@@ -1,0 +1,295 @@
+{
+  "base": "4fe97670747e51bbc2c4a79724b72d346f31f53a",
+  "binding": {
+    "base": "4fe97670747e51bbc2c4a79724b72d346f31f53a",
+    "head": "aa5326400b30b9cc230b87c97ca5f72d5e706a87",
+    "issue": 8,
+    "policy": "f973e5da06f58025efb48c172f61217f256dca27f42780a4912713e76f0a6545",
+    "pr": 42,
+    "project": "demo/app",
+    "schema_version": "1.0",
+    "stage": "pre-merge",
+    "state": "473a93531ac14001fc806248db0a23cf3fd3c6384a76f789ce8a698788661bba"
+  },
+  "checks": [
+    {
+      "applicable": true,
+      "evidence": [
+        "git+github"
+      ],
+      "id": "repository",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "github"
+      ],
+      "id": "permissions",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "policy"
+      ],
+      "id": "merge_policy_mode",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "github"
+      ],
+      "id": "protection",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "github"
+      ],
+      "id": "source",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "github"
+      ],
+      "id": "target",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "github"
+      ],
+      "id": "open",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "github"
+      ],
+      "id": "current_base",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "github"
+      ],
+      "id": "link",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "github"
+      ],
+      "id": "metadata",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      ],
+      "id": "tests",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "git"
+      ],
+      "id": "manifest",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": false,
+      "evidence": [
+        "git"
+      ],
+      "id": "copies",
+      "reason": "Excluded by policy",
+      "required": false,
+      "result": "inapplicable"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      ],
+      "id": "version_sources",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      ],
+      "id": "bump",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "git+attestation"
+      ],
+      "id": "semver",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "git"
+      ],
+      "id": "changelog",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      ],
+      "id": "implementation",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      ],
+      "id": "criteria",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      ],
+      "id": "review",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "attestation"
+      ],
+      "id": "independent",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      ],
+      "id": "merge_policy",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "github"
+      ],
+      "id": "feedback",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "github"
+      ],
+      "id": "mergeable",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "github"
+      ],
+      "id": "approval",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      ],
+      "id": "approval_base",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    },
+    {
+      "applicable": true,
+      "evidence": [
+        "github"
+      ],
+      "id": "ci",
+      "reason": "Confirmed",
+      "required": true,
+      "result": "passed"
+    }
+  ],
+  "head": "aa5326400b30b9cc230b87c97ca5f72d5e706a87",
+  "issue": 8,
+  "observed_at": "2027-01-01T13:37:07.736615Z",
+  "policy": "f973e5da06f58025efb48c172f61217f256dca27f42780a4912713e76f0a6545",
+  "pr": 42,
+  "project": "demo/app",
+  "result": "passed",
+  "schema_version": "1.0",
+  "stage": "pre-merge"
+}

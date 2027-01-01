@@ -16,6 +16,7 @@ import tempfile
 
 import ew_github
 import ew_events
+import ew_verify
 
 ROOT = Path(__file__).resolve().parent
 POLICIES = ("manual", "supervised", "autonomous")
@@ -204,7 +205,7 @@ def session(args):
                                        for f in folder.iterdir()):
                 raise ValueError
             command[-1:-1] = ["--add-dir", str(folder)]
-        except (OSError, ValueError):
+        except (OSError, ValueError, RuntimeError):
             ew_events.warn()
             events = "0"
     if args.dry_run:
@@ -256,6 +257,7 @@ def main():
                                  help="Repeat to select profiles. On upgrade this replaces the selection.")
             command.add_argument("--dry-run", action="store_true", help="Print a diff without writing")
     ew_events.commands(commands)
+    ew_verify.command(commands, positive)
     protection = commands.add_parser("protect", allow_abbrev=False, help="Inspect or add GitHub default branch protection")
     protection.add_argument("repo", metavar="OWNER/REPO")
     protection.add_argument("--solo", action="store_true", help="Require a PR with zero mandatory approvals")
@@ -278,6 +280,8 @@ def main():
     preview.add_argument("--dry-run", action="store_true", help="Print the Codex command without starting it")
     try:
         args = parser.parse_args()
+        if args.command == "verify":
+            return ew_verify.run(args)
         if args.command in ("event", "decision"):
             return ew_events.run(args)
         if args.command == "protect":

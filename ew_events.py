@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import stat
 import sys
+import time
 import uuid
 
 
@@ -40,7 +41,7 @@ def validate(record):
                 raise ValueError
         elif not isinstance(value, str) or not re.fullmatch(field.get("pattern", ".*"), value):
             raise ValueError
-        elif re.search("gh[pousr]_|github_pat_|sk-|AKIA|password|secret|token", value, re.I):
+        elif re.search("gh[pousr]_|github_pat_|^sk-|AKIA|password|secret|token", value, re.I):
             raise ValueError
     datetime.fromisoformat(record["timestamp"].replace("Z", "+00:00"))
 
@@ -74,7 +75,15 @@ def append(record):
         check_private(info, stat.S_IFREG | 0o600)
         if info.st_nlink != 1:
             raise ValueError
-        fcntl.flock(stream, fcntl.LOCK_EX)
+        deadline = time.monotonic() + 2
+        while True:
+            try:
+                fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.01)
         if stream.seek(0, 2):
             stream.seek(-1, 2)
             if stream.read(1) != b"\n":
@@ -99,7 +108,7 @@ def publish(event, **fields):
         return 2
     try:
         append(record)
-    except (OSError, ValueError):
+    except (OSError, ValueError, RuntimeError):
         warn()
         return 1
     return 0
@@ -110,7 +119,6 @@ def commands(parsers):
     command = emit.add_parser("emit", allow_abbrev=False)
     command.add_argument("event")
     command.add_argument("metadata", help="JSON object of contract fields")
-
 
     actions = parsers.add_parser("decision", help="Report a human decision").add_subparsers(required=True)
     for action, state in (("request", "required"), ("resolve", "resolved"), ("cancel", "cancelled")):

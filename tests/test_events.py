@@ -127,3 +127,19 @@ class Events(unittest.TestCase):
         self.assertNotIn("secret", str(rows))
         self.folder.chmod(0o755)
         self.assertIn("session", self.cli(*request, code=1))
+
+    def test_torn_tail_and_unsafe_destination(self):
+        args = ("event", "emit", "task_started", json.dumps(dict(META, task_id="task-42")))
+        self.cli(*args)
+        path, = self.folder.iterdir()
+        with path.open("ab") as stream:
+            stream.write(b'{"broken":')
+        self.cli(*args)
+        self.assertEqual(json.loads(path.read_bytes().splitlines()[-1])["task_id"], "task-42")
+        path.chmod(0o644)
+        self.cli(*args, code=1)
+        self.folder = self.folder / "repo"
+        (self.folder / ".git").mkdir(parents=True)
+        self.folder = self.folder / "events"
+        self.cli(*args, code=1)
+        self.assertFalse(self.folder.exists())
