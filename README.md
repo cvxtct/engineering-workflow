@@ -26,7 +26,7 @@ cat "$demo/AGENTS.md"
 Expected output from the health check:
 
 ```text
-Installed 0.4.0 | local CLI 0.4.0 | profiles: research, rust
+Installed 0.5.0 | local CLI 0.5.0 | profiles: research, rust
 Workflow matches this checkout.
 ```
 

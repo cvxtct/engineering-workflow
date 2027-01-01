@@ -1,7 +1,18 @@
 # Local lifecycle stream
 
 [Producer schema](../contracts/event.json) and [two UTC days of synthetic records and expected replay](../examples/events/)
-are independent of CLI releases. Version 1.0 is a closed producer allowlist.
+are independent of CLI releases. Versions 1.0 and 1.1 use a closed producer allowlist.
+Version 1.1 adds optional `codex_session_id`. The CLI uses the emitting
+command’s canonical lowercase UUID from `CODEX_THREAD_ID`, matching the
+Codex rollout's `session_meta.payload.id`. A parent and its workers can
+share a session group, so never fall back to CODEX_SESSION_ID, paths or
+timestamps. An absent or invalid thread ID leaves events unlinked (1.0).
+Explicit 1.0 records remain unlinked. Direct producers may supply an
+explicit thread UUID when known with schema 1.1. Only
+associate the emitting thread, not another agent named in the payload.
+Keep the original EW session_id and decision key across restarts. A
+resolution can originate from a different thread. Treat the optional
+identifier as private local metadata.
 Within major 1 readers ignore additive optional fields and skip unfamiliar
 events with a diagnostic. Incompatible meanings or requirements need a new
 major. Quarantine unsupported, malformed or conflicting evidence as unknown.

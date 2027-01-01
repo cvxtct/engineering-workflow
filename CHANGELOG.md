@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+
+- Correlate lifecycle, decision and verification events with the emitting Codex thread when known.
+
 ## 0.4.0
 
 - Publish private lifecycle and decision events and verify delivery evidence at six stages.

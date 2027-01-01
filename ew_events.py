@@ -43,6 +43,8 @@ def validate(record):
             raise ValueError
         elif re.search("gh[pousr]_|github_pat_|^sk-|AKIA|password|secret|token", value, re.I):
             raise ValueError
+    if "codex_session_id" in record and record["schema_version"] == "1.0":
+        raise ValueError
     datetime.fromisoformat(record["timestamp"].replace("Z", "+00:00"))
 
 
@@ -99,8 +101,13 @@ def warn():
 def publish(event, **fields):
     if os.getenv("EW_EVENTS") == "0":
         return 0
-    record = dict(schema_version="1.0", timestamp=now(), event_id=identifier(), event=event)
+    record = dict(timestamp=now(), event_id=identifier(), event=event)
     record.update(fields)
+    # A Codex session can group several threads. Only the emitting thread identifies this agent.
+    thread = os.getenv("CODEX_THREAD_ID", "")
+    if record.get("schema_version") != "1.0" and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", thread):
+        record.setdefault("codex_session_id", thread)
+    record.setdefault("schema_version", "1.1" if "codex_session_id" in record else "1.0")
     try:
         validate(record)
     except (OSError, KeyError, TypeError, ValueError):

@@ -20,7 +20,7 @@ import ew_verify
 
 ROOT = Path(__file__).resolve().parent
 POLICIES = ("manual", "supervised", "autonomous")
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 PROFILES = sorted(p.stem for p in (ROOT / "profiles").glob("*.md"))
 START = "<!-- engineering-workflow:"
 END = "<!-- /engineering-workflow -->"
@@ -229,6 +229,7 @@ def session(args):
         return 0
     env = agent_environment()
     env["EW_EVENTS"] = events
+    env.pop("CODEX_THREAD_ID", None)
     env["EW_SESSION_ID"] = ew_events.identifier()
     os.execvpe(command[0], command, env)
 
