@@ -32,7 +32,7 @@ ew session --solo storefront api --check
 ```
 
 Starting a session authorizes **implementation, commits, branch pushes,
-opening PRs and issue updates**. Each live launch repeats the check.
+opening PRs, issue updates and post-merge PR tags**. Each live launch repeats the check.
 
 ```sh
 ew session --solo storefront api --minutes 180
@@ -97,7 +97,8 @@ You can report a merge to prompt an immediate check. Waiting counts toward
    and blockers. Existing fixes come first. New issues must be open, specified,
    unblocked and labelled `ready-for-agent`. Active roadmap order takes priority.
 2. **Implement.** A developer follows the repository's instructions on a
-   dedicated branch in a linked worktree. They test, inspect the diff, commit,
+   dedicated branch in a linked worktree. They create or update `CHANGELOG.md`
+   for every PR, test, inspect the diff, commit,
    push and open a PR with evidence, risks and a link to the issue.
 3. **Continue.** While that PR waits, the developer may pick another independent
    issue in the same batch. Starting with one existing PR leaves one slot. Two open
@@ -111,6 +112,29 @@ You can report a merge to prompt an immediate check. Waiting counts toward
 5. **Finish.** After verifying the merge, the lead checks the actual outcome,
    links evidence, closes completed issues where authorized and updates linked
    roadmaps. Unmet criteria keep the issue open.
+
+### Versions and tags
+
+The developer applies one version bump in each PR and explains it in the PR
+body. Breaking changes take MAJOR, compatible features and deprecations take
+MINOR, and fixes or maintenance (including docs and tests) take PATCH.
+The highest applicable level wins. Follow project conventions for 0.x.
+You can specify a level, an exact version or no bump in chat. Skipping a
+bump still requires the changelog entry and tag.
+
+If two fixes start from `0.1.0`, the first to merge takes `0.1.1`. The
+second must update to `0.1.2`, keep both changelog entries and pass fresh
+checks and review before merge.
+
+The lead creates a lightweight Git tag on GitHub for every merged
+session PR. For example, `0.1.0-a8a5d919cc38` uses the project's version at
+the merged revision and the first 12 characters of the resulting commit SHA,
+even if another PR has since merged. This matches the image tag convention.
+[SemVer](https://semver.org/) treats the suffix as a prerelease identifier.
+If the version source is unclear, tagging waits for review. Matching tags need no
+action. Conflicts, permission failures and possible release or deployment
+triggers go into the handoff for review. Resume the session to reconcile
+merges made after exit.
 
 ## GitHub issue lifecycle
 

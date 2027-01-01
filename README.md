@@ -26,7 +26,7 @@ cat "$demo/AGENTS.md"
 Expected output from the health check:
 
 ```text
-Installed 0.2.0 | local CLI 0.2.0 | profiles: research, rust
+Installed 0.3.0 | local CLI 0.3.0 | profiles: research, rust
 Workflow matches this checkout.
 ```
 
@@ -65,7 +65,15 @@ ew session --solo          # pick projects by number instead
 ```
 
 A live session authorizes issue work, commits, pushes, PRs and tracker
-updates. **With `--solo` you merge manually.** Agents share your account's
+updates, plus one remote Git tag per merged session PR. The developer chooses
+a SemVer bump and updates the project version and `CHANGELOG.md` in every PR.
+You can override the bump in chat, for example “Use PATCH for #42” or
+“Skip the version bump for #42.” After verifying the merge, the lead tags the resulting
+commit using the project version and the first 12 characters of its SHA
+(for example, `0.1.0-a8a5d919cc38`). If you merge after the session ends,
+resume it to complete tagging.
+
+**With `--solo` you merge manually.** Agents share your account's
 permissions, including any admin rights. Without the flag, use a separate
 Write account and require fresh GitHub approvals. Both modes require
 protected branches and strict CI. Use `/subagents` inside Codex to

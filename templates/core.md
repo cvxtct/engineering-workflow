@@ -22,6 +22,35 @@ roadmaps as history. Ask about consequential ambiguity in one round.
   evidence and next step. On resume reconcile this with the actual checkout,
   issue and CI. Keep handoffs local unless authorized to publish.
 
+### Every pull request
+
+- Choose one SemVer bump per PR against the latest target branch version.
+  Honor explicit user instructions in chat (including a specific version,
+  bump level or no bump). Otherwise use the highest applicable change:
+  MAJOR for breaking public changes, MINOR for compatible features or
+  deprecations, PATCH for fixes, docs, tests and other maintenance. Reset
+  lower components to zero. Follow documented project rules for 0.x.
+- Update the canonical version used by the build and any tracked copies
+  or lockfiles in the PR. Hold if the version source is unclear. Include
+  a concise entry in the root `CHANGELOG.md` for every PR. Follow its format
+  or start with `# Changelog` and a heading for the resulting version.
+  Explain the old and new versions and rationale in the PR.
+- Before merge or handoff, recheck the final diff against the current base.
+  If it changed, recompute the bump, preserve other changelog entries and
+  rerun checks and review. Flag conflicts with explicit overrides.
+- After a verified merge, the lead (or solo implementer) creates the remote
+  Git tag `<version>-<sha12>` at the PR's GitHub merge commit when authorized.
+  Read the project’s MAJOR.MINOR.PATCH version at that commit using the
+  image build's version source or the canonical project manifest. Append a
+  hyphen and the first 12 lowercase hex characters of that commit SHA.
+  Require valid SemVer. If the version is missing, ambiguous or invalid,
+  report a blocker instead of guessing or bumping it.
+  Never tag an open or unmerged PR, the branch tip or an assumed latest commit.
+  Verify the remote tag target. Accept an existing match, never move or
+  delete a tag. Report conflicts, missing authorization or failed verification
+  in the handoff. Respect project release rules and flag any tag-triggered
+  deployment or publication for explicit approval before tagging.
+
 ### GitHub issue lifecycle
 
 For authorized GitHub issue work only. Respect local closure and merge rules.
