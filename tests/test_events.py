@@ -143,3 +143,22 @@ class Events(unittest.TestCase):
         self.folder = self.folder / "events"
         self.cli(*args, code=1)
         self.assertFalse(self.folder.exists())
+
+    def test_codex_correlation(self):
+        from unittest.mock import patch
+        thread = "11111111-2222-4333-8444-555555555555"
+        with patch.dict(os.environ, CODEX_THREAD_ID=thread, CODEX_SESSION_ID="group"):
+            self.cli("event", "emit", "task_started", json.dumps(META))
+            self.cli("decision", "request", "--session-id", "s1", "--project", "demo/app",
+                     "--decision-id", "d1", "--summary", "Review blocker?")
+            self.cli("event", "emit", "task_started", json.dumps(dict(META, schema_version="1.0")))
+            self.cli("event", "emit", "task_started",
+                     json.dumps(dict(META, schema_version="1.0", codex_session_id=thread)), code=2)
+        for value in ("", "secret"):
+            with patch.dict(os.environ, CODEX_THREAD_ID=value, CODEX_SESSION_ID=thread):
+                self.cli("event", "emit", "task_started", json.dumps(META))
+        rows = [json.loads(line) for path in sorted(self.folder.iterdir()) for line in path.read_text().splitlines()]
+        self.assertEqual([r.get("codex_session_id") for r in rows], [thread, thread, None, None, None])
+        self.assertEqual([r["session_id"] for r in rows], ["s1"] * 5)
+        self.assertNotIn("secret", str(rows))
+        self.assertEqual([r["schema_version"] for r in rows], ["1.1", "1.1", "1.0", "1.0", "1.0"])
