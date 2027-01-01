@@ -149,3 +149,8 @@ See [development notes](CONTRIBUTING.md) and [change history](CHANGELOG.md).
 ## License
 
 No license has been selected for this repository.
+
+## Local evidence
+
+See [lifecycle events](docs/events.md) for private session reporting, opt-out
+and synthetic replay examples.

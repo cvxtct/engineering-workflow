@@ -202,3 +202,14 @@ retrying. Keep local handoffs under `.ew-handoffs/<project>/<issue>.md` using
 handoff. Preserve worktrees and report any unconfirmed actions,
 unchecked changes and decisions needed. On resume revalidate the live state
 and current permissions before continuing.
+
+## Report lifecycle changes
+
+Follow docs/events.md and contracts/event.json. Unless EW_EVENTS=0, use
+`./ew event emit EVENT JSON` on semantic transitions, including failures,
+rework, interruptions and resume. Share stable project, task and attempt IDs,
+EW_SESSION_ID and distinct assignment and agent IDs with workers. Record
+estimates and known effort at assignment, revisions separately. Workers
+report implementation and reviewers their own verdict. Lead reports task
+state and only reports external facts after checking them. Keep identifiers
+in local handoffs. Surface publication failures and continue authorized work.

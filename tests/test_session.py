@@ -57,14 +57,15 @@ print(json.dumps(sys.argv[1:]))
     def invoke(self, *args, selection="", code=0):
         result = subprocess.run([self.cli, "session", "--root", self.root, *args],
                                 input=selection, cwd=self.root / "gamma", text=True, capture_output=True,
-                                env=dict(os.environ, TEST_REPO=json.dumps(self.repo), PATH=f"{self.root}:{os.environ['PATH']}"))
+                                env=dict(os.environ, EW_EVENTS="1", EW_EVENT_DIR=str(self.root / "events"), TEST_REPO=json.dumps(self.repo), PATH=f"{self.root}:{os.environ['PATH']}"))
         self.assertEqual(result.returncode, code, result.stderr + result.stdout)
         return result.stderr if "--check" in args else result.stdout
 
     def test_interactive_codex_scoped_to_selected_repositories(self):
         args = json.loads(self.invoke("beta api=supervised", "alpha", "--minutes", "45", "--workers", "1"))
         self.assertEqual(args[:-1], ["-C", str(ROOT), "--sandbox", "workspace-write",
-                                    "--add-dir", str(self.root / "beta api"), "--add-dir", str(self.root / "alpha")])
+                                    "--add-dir", str(self.root / "beta api"), "--add-dir", str(self.root / "alpha"),
+                                    "--add-dir", str((self.root / "events").resolve())])
         self.assertIn("skills/ew-session/SKILL.md", args[-1])
         self.assertIn("SemVer bump", args[-1])
         self.assertIn("overrides it in chat", args[-1])
@@ -82,7 +83,7 @@ print(json.dumps(sys.argv[1:]))
         args = json.loads(self.invoke(*projects))
         self.fake.unlink()
         self.assertEqual(shlex.split(self.invoke(*projects, "--dry-run")), ["codex", *args])
-        self.assertEqual(args.count("--add-dir"), 3)
+        self.assertEqual(args.count("--add-dir"), 4)
         session = json.loads(args[-1].splitlines()[-1])
         self.assertEqual(set(session["projects"].values()), {"autonomous"})
         self.assertEqual(session["max_open_prs"], 1)
@@ -223,6 +224,6 @@ git config --get-all {key}
         self.assertTrue((ROOT / ".agents/skills/ew-session/SKILL.md").samefile(
             ROOT / "skills/ew-session/SKILL.md"))
         preview = subprocess.check_output([self.cli, "session", ROOT.name, "--dry-run"],
-                                          cwd=self.root, text=True)
+                                          cwd=self.root, text=True, env=dict(os.environ, EW_EVENTS="0"))
         self.assertNotIn("--add-dir", shlex.split(preview))
         self.assertIn(str(ROOT), json.loads(shlex.split(preview)[-1].splitlines()[-1])["projects"])

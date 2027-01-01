@@ -1,4 +1,4 @@
-<!-- engineering-workflow: v0.3.0 profiles=python sha256=a57642eabbb76f63abe65f5671f0b39584a714eabce6fcecbb646789fd6b2b56 -->
+<!-- engineering-workflow: v0.4.0 profiles=python sha256=25a5deddc132af31870796099c819a2bfdd5c6f9c0f75ad24fe9c25d09710fd9 -->
 ## Engineering workflow
 
 Respect project-specific instructions outside this block. Start by checking
